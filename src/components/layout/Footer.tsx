@@ -4,6 +4,7 @@ import { SiFacebook, SiInstagram, SiWhatsapp } from "@icons-pack/react-simple-ic
 import { FaLinkedin } from "react-icons/fa";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
+import { DeveloperCredit } from "@/components/ui/DeveloperCredit";
 import { PlaceholderMark } from "@/components/ui/PlaceholderMark";
 import { Section } from "@/components/ui/Section";
 import { Logo } from "@/components/layout/Logo";
@@ -176,7 +177,14 @@ export function Footer({ hasJobs = false }: FooterProps) {
             })}
           </div>
 
-          <p className="text-body-s opacity-60">{t("copyright")}</p>
+          {/* Same line as the copyright, not a block of its own. flex-wrap
+              lets the credit drop under it on a phone: both together are
+              wider than a 360px content box, and nowrap on the credit
+              itself (DeveloperCredit) keeps it from breaking mid-sentence. */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <p className="text-body-s opacity-60">{t("copyright")}</p>
+            <DeveloperCredit surface="ink" />
+          </div>
         </Container>
       </Section>
     </footer>

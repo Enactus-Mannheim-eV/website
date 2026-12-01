@@ -85,6 +85,25 @@ describe("Footer", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
   });
 
+  it.each([
+    ["de", "Gestaltet und entwickelt von"],
+    ["en", "Designed and built by"],
+  ] as const)("shows the %s developer credit inside the footer, linked to mkoncz.me", (locale, lead) => {
+    renderWithIntl(<Footer />, { locale });
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent(lead);
+    const link = within(footer).getByRole("link", { name: /^Milan Koncz/ });
+    expect(link).toHaveAttribute("href", "https://mkoncz.me");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("puts the credit on the copyright line rather than in a block of its own", () => {
+    renderWithIntl(<Footer />);
+    const copyright = screen.getByText("© Enactus Mannheim e.V.");
+    expect(copyright.parentElement).toHaveTextContent("Gestaltet und entwickelt von Milan Koncz");
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = renderWithIntl(<Footer />);
     expect(await axe(container)).toHaveNoViolations();
