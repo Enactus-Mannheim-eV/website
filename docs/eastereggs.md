@@ -8,16 +8,30 @@ functionality, accessibility, or privacy, the existing thing wins — none of
 them changes a route's status code, skips validation, adds tracking, or
 hides content a keyboard/screen-reader user would otherwise get.
 
-## 1. Admin footer credit → mkoncz.me
+## 1. Developer credit → mkoncz.me
 
-`src/app/[locale]/admin/layout.tsx`'s footer credit ("Designed and built by
-Milan Koncz") is a real link to `https://mkoncz.me`, opening in a new tab
-(`rel="noopener noreferrer"`). It uses `.link-underline`, the site's one
-hover/focus treatment for prose links — a gold rule grows in under the text
-on hover or focus, never gold as the text color itself (gold text on paper
-fails contrast outright, no exception here). Nothing else about the credit
-line changed; it reads identically to a signed-off, board-visible line, it
-just happens to be clickable.
+No longer a hidden egg: since 2026-12-01 the credit is a plain, public line
+in three places, all rendered by the one shared component
+`src/components/ui/DeveloperCredit.tsx` (`DeveloperCredit` for the sentence,
+`DeveloperCreditLink` for the name alone) — the public footer's copyright
+row, the Impressum's "Gestaltung und Entwicklung" block, and
+`src/app/[locale]/admin/layout.tsx`'s footer. The section keeps its number
+so the other eggs' references ("3/7" and so on) stay valid.
+
+The URL lives once, in `src/content/credit.ts`; the wording lives in
+`messages/` under `Credit`, with the name as its own rich-text chunk so only
+the name is linked. The link opens in a new tab (`rel="noopener noreferrer"`)
+and carries a visually hidden "external link, opens in a new tab" hint for
+screen readers, no visible icon. The sentence is the smallest type step
+(`text-mono-xs`) in the muted 60% tone of the surface it sits on, one line
+(`whitespace-nowrap`), and sits beside the copyright from `sm` up and under
+it on a phone. It uses `.link-underline` plus `.link-underline-current`,
+which keeps a resting rule in the text's own color: the default resting rule
+is ink at 40%, invisible on the footer's ink background. On hover or focus a
+gold rule grows in under the name and the text brightens to full strength
+(gold text on paper fails contrast outright, no exception here). The
+Impressum link keeps the block's own body text and heading; the
+responsibility under § 18 Abs. 2 MStV stays with the board, untouched.
 
 ## 2. Hero logo → confetti
 

@@ -315,7 +315,9 @@ Component specifics:
   already carries the status and shouldn't shift with the pointer.
 - **Prose links** — hover/focus: an underline that grows in from the left
   (`.link-underline` in `globals.css`), never an instant `text-decoration`
-  toggle.
+  toggle. `.link-underline`'s resting rule is ink at 40%, which is invisible
+  on an ink surface; a link there adds `.link-underline-current` to keep a
+  resting rule in its own text color (the developer credit does).
 - **Alumni prev/next buttons, board portraits** — buttons get the same lift as
   Button; portraits zoom on the image crop itself (`scale` on the image inside
   its `overflow-hidden` wrapper), never on the outer card, so neighboring
