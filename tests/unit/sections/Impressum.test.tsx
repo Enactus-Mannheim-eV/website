@@ -59,13 +59,23 @@ describe("Impressum", () => {
   it("credits design and development as its own labeled block, not part of the responsible-persons list", () => {
     renderWithIntl(<Impressum />);
     expect(screen.getByRole("heading", { level: 2, name: "Gestaltung und Entwicklung" })).toBeInTheDocument();
-    expect(screen.getByText("Milan Koncz")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Milan Koncz/ })).toBeInTheDocument();
+  });
+
+  it("links the credited name to mkoncz.me in a new tab, announced as external", () => {
+    renderWithIntl(<Impressum />);
+    const link = screen.getByRole("link", { name: "Milan Koncz, externer Link, öffnet in neuem Tab" });
+    expect(link).toHaveAttribute("href", "https://mkoncz.me");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("translates the design credit on the English route, unlike the legal labels above it", () => {
     renderWithIntl(<Impressum />, { locale: "en" });
     expect(screen.getByRole("heading", { level: 2, name: "Design and development" })).toBeInTheDocument();
-    expect(screen.getByText("Milan Koncz")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Milan Koncz, external link, opens in a new tab" }),
+    ).toHaveAttribute("href", "https://mkoncz.me");
   });
 
   it("shows the English notice only on the English route", () => {

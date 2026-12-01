@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
+import { DeveloperCreditLink } from "@/components/ui/DeveloperCredit";
 import { PlaceholderMark } from "@/components/ui/PlaceholderMark";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -86,7 +87,9 @@ export function Impressum() {
             the board under responsibleLabel/responsibleSame. */}
         <div className="flex flex-col gap-1 border-l-2 border-ink/10 py-1 pl-4">
           <h2 className="text-mono-s font-mono uppercase opacity-60">{t("creditsHeading")}</h2>
-          <p className="text-body-m">{t("creditsName")}</p>
+          <p className="text-body-m">
+            <DeveloperCreditLink>{t("creditsName")}</DeveloperCreditLink>
+          </p>
         </div>
       </Container>
     </Section>

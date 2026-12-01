@@ -37,7 +37,11 @@ test.describe("/impressum", () => {
   test("credits design and development, separate from the responsible persons", async ({ page }) => {
     await page.goto("/impressum");
     await expect(page.getByRole("heading", { level: 2, name: "Gestaltung und Entwicklung" })).toBeVisible();
-    await expect(page.getByText("Milan Koncz")).toBeVisible();
+    const link = page.getByRole("main").getByRole("link", { name: /^Milan Koncz/ });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://mkoncz.me");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 });
 
