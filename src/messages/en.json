@@ -80,6 +80,10 @@
     "since": "Since {year}",
     "copyright": "© Enactus Mannheim e.V."
   },
+  "Credit": {
+    "credit": "Designed and built by <name>Milan Koncz</name>",
+    "externalHint": "external link, opens in a new tab"
+  },
   "ComingSoon": {
     "eyebrow": "In progress",
     "note": "This page is being built. More soon."
@@ -1622,7 +1626,6 @@
     "eyebrow": "Admin",
     "logout": "Log out",
     "backToSite": "Back to the site",
-    "credit": "Designed and built by Milan Koncz",
     "delete": "Delete",
     "deleteFailed": "Deleting failed. Please try again.",
     "mailStatus": {

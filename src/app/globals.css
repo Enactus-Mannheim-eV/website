@@ -811,6 +811,17 @@ body {
     opacity: 0;
   }
 
+  /* Resting rule in the link's own text color, for a link that sits on an
+     ink surface (the developer credit, DeveloperCredit.tsx): the default
+     rule above is ink at 40%, invisible on ink, which would leave that link
+     recognisable by hover alone. Declared after the default so it wins at
+     equal specificity; the hover/focus rule above still takes it away when
+     the gold rule grows in. */
+  .link-underline-current::before {
+    background: currentColor;
+    opacity: 1;
+  }
+
   .link-underline::after {
     content: "";
     position: absolute;

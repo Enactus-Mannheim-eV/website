@@ -94,6 +94,17 @@ describe("design tokens: color contrast", () => {
     expect(passesAA(contrastRatio(muted, ink))).toBe(true);
   });
 
+  it("developer credit (DeveloperCredit.tsx): resting 60% tone and full hover tone pass AA on both footers", () => {
+    // The public footer paints ink, the admin footer paints paper. The credit
+    // is the smallest text on the site, so it gets no large-text allowance.
+    const restingOnInk = blendOverBackground(paper, 0.6, ink);
+    const restingOnPaper = blendOverBackground(ink, 0.6, paper);
+    expect(passesAA(contrastRatio(restingOnInk, ink))).toBe(true);
+    expect(passesAA(contrastRatio(restingOnPaper, paper))).toBe(true);
+    expect(passesAA(contrastRatio(paper, ink))).toBe(true);
+    expect(passesAA(contrastRatio(ink, paper))).toBe(true);
+  });
+
   it("Badge cancelled — oxblood text on paper — passes AA", () => {
     expect(passesAA(contrastRatio(oxblood, paper))).toBe(true);
   });

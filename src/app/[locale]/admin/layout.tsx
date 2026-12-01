@@ -1,6 +1,6 @@
-import { getTranslations } from "next-intl/server";
 import { requireLocale } from "@/i18n/requireLocale";
 import { Container } from "@/components/ui/Container";
+import { DeveloperCredit } from "@/components/ui/DeveloperCredit";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { isAdminAuthenticated } from "@/lib/adminSession";
 
@@ -23,7 +23,6 @@ export default async function AdminLayout({
   params: Promise<{ locale: string }>;
 }) {
   await requireLocale(params);
-  const t = await getTranslations("Admin");
   const authenticated = await isAdminAuthenticated();
 
   return (
@@ -35,23 +34,9 @@ export default async function AdminLayout({
 
         <footer className="border-t border-ink/10 py-6">
           <Container className="max-w-4xl">
-            {/* mkoncz.me, not a generic credit line — board-invisible easter
-                egg, documented in docs/eastereggs.md. link-underline is the
-                site's one hover/focus treatment for prose links (globals.css):
-                a gold rule grows in under the text, never gold as the text
-                color itself — paper is the surface here, and gold text on
-                paper fails contrast outright, no exception for a footer
-                credit either. */}
-            <p className="text-body-s opacity-60">
-              <a
-                href="https://mkoncz.me"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline"
-              >
-                {t("credit")}
-              </a>
-            </p>
+            {/* The same credit as the public footer (DeveloperCredit), on the
+                paper surface: identical size, wording, link and behavior. */}
+            <DeveloperCredit surface="paper" />
           </Container>
         </footer>
       </div>
