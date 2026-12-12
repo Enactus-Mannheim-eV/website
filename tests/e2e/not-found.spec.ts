@@ -16,6 +16,11 @@ test.describe("404 page", () => {
     expect(response.status()).toBe(404);
   });
 
+  test("answers 404 for a project slug that does not exist, in both languages", async ({ request, baseURL }) => {
+    expect((await request.get(`${baseURL}/projekte/no-such-project`)).status()).toBe(404);
+    expect((await request.get(`${baseURL}/en/projekte/no-such-project`)).status()).toBe(404);
+  });
+
   test("shows the InnoLab construction heading and a working way back home", async ({ page }) => {
     await page.goto("/this-page-does-not-exist");
     await expect(

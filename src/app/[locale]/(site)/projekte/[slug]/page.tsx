@@ -10,6 +10,13 @@ type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
+// Only the slugs in content/projects.ts exist. Without this, every guessed
+// /projekte/<anything> is rendered once and its 404 is written into the full
+// route cache, so a scanner can create as many cache writes as it has paths
+// (the same ISR-quota failure docs/engineering.md's Caching section describes
+// for the catch-all routes). With it, Next answers 404 without rendering.
+export const dynamicParams = false;
+
 // One entry per project, across both locales — the [locale] segment's own
 // generateStaticParams (src/app/[locale]/layout.tsx) supplies the locale
 // half, Next.js crosses the two automatically.

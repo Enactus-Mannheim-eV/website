@@ -342,6 +342,13 @@ otherwise still gets cached like any other dynamic-params page. An unbounded
 number of guessed paths is an unbounded number of ISR writes; a 404 costs
 nothing to regenerate per request instead.
 
+`/[locale]/(site)/projekte/[slug]` sets `dynamicParams = false` for the same
+reason: its slugs are exactly the entries of `content/projects.ts`, so any
+other path is a 404 that Next answers without rendering. Left at the default,
+the first request for each guessed slug rendered a 404 and wrote it into the
+route cache (`x-nextjs-prerender: 1` on the response, measured on the live
+site, 2026-12-12). `tests/unit/app/projectSlugRoute.test.ts` pins it.
+
 ## SEO
 
 - `generateMetadata` per route and locale, with OG images, a real
