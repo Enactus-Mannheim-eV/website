@@ -23,6 +23,46 @@ import { isProductionDeployment } from "@/lib/productionDeployment";
 // up with an X-Robots-Tag: noindex header on the actual responses, since a
 // disallowed URL that's still linked to elsewhere can otherwise turn up in
 // search results without one.
+const PRIVATE_PATHS = [
+  "/api/",
+  "/admin",
+  "/en/admin",
+  "/secret",
+  "/en/secret",
+  "/erinnerung-status",
+  "/en/erinnerung-status",
+];
+
+// Search indexes and fetches made on a visitor's behalf: being found and
+// quoted in AI answers is the point of the site, so these stay welcome.
+// Names checked against each vendor's own crawler documentation on
+// 2026-12-12 (OpenAI developers.openai.com/api/docs/bots, Anthropic
+// support.claude.com article 8896518, Perplexity docs.perplexity.ai/guides/bots).
+// The two "-User" agents fetch a page because someone asked for it; their
+// vendors say robots.txt rules may not bind them, so listing them states the
+// intent rather than enforcing it.
+export const AI_SEARCH_AND_FETCH_BOTS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Claude-SearchBot",
+  "Claude-User",
+] as const;
+
+// Crawls and robots.txt tokens whose purpose is training models. Google-Extended
+// and Applebot-Extended are tokens, not crawlers: they only tell Google and
+// Apple what already-crawled content may be used for, and blocking them does not
+// change Search ranking or inclusion. This is an opt-out of training, decided by
+// the person responsible for IT, not a statement about being found.
+export const AI_TRAINING_BOTS = [
+  "GPTBot",
+  "ClaudeBot",
+  "Google-Extended",
+  "CCBot",
+  "Applebot-Extended",
+] as const;
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = siteUrl();
   const host = (await headers()).get("host");
@@ -35,19 +75,13 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   }
 
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/api/",
-        "/admin",
-        "/en/admin",
-        "/secret",
-        "/en/secret",
-        "/erinnerung-status",
-        "/en/erinnerung-status",
-      ],
-    },
+    rules: [
+      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
+      // A crawler that matches a named group ignores the "*" group entirely,
+      // so the private paths have to be repeated here, not inherited.
+      { userAgent: [...AI_SEARCH_AND_FETCH_BOTS], allow: "/", disallow: PRIVATE_PATHS },
+      { userAgent: [...AI_TRAINING_BOTS], disallow: "/" },
+    ],
     sitemap: `${base}/sitemap.xml`,
   };
 }
