@@ -13,7 +13,7 @@ Zod-validated, so a typo that breaks the shape fails `npm run build` loudly
 
 ## Replacing an image or video file
 
-Files under `public/video`, `brand`, `projects`, `events`, `image`, `sdg` and
+Files under `public/video`, `brand`, `projects`, `events`, `image`, `sdg`, `og` and
 `stars` are cached by browsers for a day (and served stale for up to a week
 while they refresh), see `src/lib/assetCacheHeaders.ts`. A file replaced
 under the **same name** can therefore keep showing the old picture to

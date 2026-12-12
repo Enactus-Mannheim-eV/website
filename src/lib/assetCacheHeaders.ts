@@ -11,7 +11,7 @@
  * /downloads is left out on purpose: the schedule PDF is replaced under the
  * same name, and a stale copy there is worse than an extra request.
  */
-export const CACHED_ASSET_FOLDERS = ["video", "brand", "projects", "events", "image", "sdg", "stars"] as const;
+export const CACHED_ASSET_FOLDERS = ["video", "brand", "projects", "events", "image", "sdg", "stars", "og"] as const;
 
 export const ASSET_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=604800";
 
