@@ -24,17 +24,39 @@
     "prozess": "Eight stations take a project at Enactus Mannheim from its first pitch to spinning off as an independent company.",
     "projekte": "The current projects at Enactus Mannheim, and our Stars, former flagship projects that impressed at national Enactus competitions.",
     "projekteArchiv": "Every project Enactus Mannheim has run since its founding, including the spin-offs.",
-    "projektFallback": "A former Enactus Mannheim project.",
     "events": "Beyond our work in the projects and internal teams, we also run events for networking, learning, and having fun together.",
     "innolab": "The InnoLab is where your own idea becomes a real project, with weekly sessions and access to our advisor network.",
     "ideathon": "Four days, one team, your idea: Ideathon 2026 is your fast track into entrepreneurial doing, open to every student.",
-    "termine": "The semester plan at a glance, from applications to the next pitch contest.",
+    "termine": "The Enactus Mannheim semester plan at a glance, from applications to the next pitch contest, with calendar export.",
     "partner": "With our network of partners, business advisors, supporting members, and alumni, we build the ecosystem our sustainable projects need.",
     "kontakt": "Questions about applying, a project, or a partnership? Check the FAQ first, or write to us directly.",
     "mitmachen": "Join Enactus Mannheim: what we expect, what you get, and how the application works.",
     "jobs": "Internships, working-student roles, and entry-level positions our partner companies have listed with us directly.",
     "impressum": "Legal notice and company details for Enactus Mannheim e.V.",
-    "datenschutz": "Privacy policy for Enactus Mannheim e.V. under the GDPR."
+    "datenschutz": "Privacy policy for Enactus Mannheim e.V. under the GDPR.",
+    "titles": {
+      "home": "Enactus Mannheim, student initiative at Uni Mannheim",
+      "prozess": "Process: from first pitch to spin-off, Enactus Mannheim",
+      "projekte": "Projects and Stars, Enactus Mannheim",
+      "projekteArchiv": "Project archive and spin-offs, Enactus Mannheim",
+      "events": "Events for networking and learning, Enactus Mannheim",
+      "innolab": "InnoLab: your idea becomes a project, Enactus Mannheim",
+      "ideathon": "Ideathon: four days, your idea, Enactus Mannheim",
+      "termine": "Calendar and semester plan, Enactus Mannheim",
+      "partner": "Partners and network, Enactus Mannheim",
+      "kontakt": "Contact and FAQ, Enactus Mannheim",
+      "mitmachen": "Get involved: apply to Enactus Mannheim",
+      "jobs": "Jobs and internships from our partners, Enactus Mannheim",
+      "impressum": "Legal notice, Enactus Mannheim",
+      "datenschutz": "Privacy policy, Enactus Mannheim",
+      "project": "{name}: Enactus Mannheim project"
+    },
+    "projectArchived": {
+      "cancelled": "{name} was an Enactus Mannheim project and has been discontinued.",
+      "paused": "{name} is a paused Enactus Mannheim project.",
+      "spinoff": "{name} is an Enactus Mannheim project that spun off as an independent company.",
+      "active": "{name} is a current Enactus Mannheim project."
+    }
   },
   "SkipLink": {
     "label": "Skip to content"

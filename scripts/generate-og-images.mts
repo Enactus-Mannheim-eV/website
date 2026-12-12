@@ -12,7 +12,7 @@
 // the repo's Lilita One file directly; there is no next/og involved.
 
 import { chromium } from "@playwright/test";
-import { mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { projects } from "../src/content/projects";
 
@@ -34,7 +34,7 @@ const messages = {
 };
 
 // Every page type that shares the site-wide card today gets its own. The
-// homepage keeps src/app/opengraph-image.png, the logo-only card.
+// homepage keeps the logo-only card (src/app/opengraph-image.png).
 const ROUTE_CARDS = [
   "prozess", "projekte", "events", "innolab", "ideathon", "termine",
   "partner", "kontakt", "mitmachen", "jobs", "impressum", "datenschutz",
@@ -113,4 +113,8 @@ for (const card of all) {
   await page.screenshot({ path: join(outDir, card.file), clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT } });
 }
 await browser.close();
-console.log(`${all.length} cards written to ${outDir}`);
+// The homepage keeps the logo-only card. Next adds the app-level file-convention
+// image only to pages that set no Open Graph images of their own, and every page
+// now does, so the homepage points at a copy of it here.
+await copyFile(join(root, "src/app/opengraph-image.png"), join(outDir, "home.png"));
+console.log(`${all.length} cards and the homepage card written to ${outDir}`);

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { getCalendarEvents, getServerNowMs } from "@/lib/calendarEvents";
 import { IdeathonEventGate } from "@/components/sections/IdeathonEventGate";
@@ -12,15 +11,8 @@ import { IdeathonClosingCta } from "@/components/sections/IdeathonClosingCta";
 type PageProps = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const t = await getTranslations({ locale, namespace: "Routes" });
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  return {
-    title: t("ideathon"),
-    description: tSeo("ideathon"),
-    alternates: pageAlternates("/ideathon", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("ideathon", "/ideathon", resolveLocale(locale));
 }
 
 export default async function IdeathonPage({ params }: PageProps) {

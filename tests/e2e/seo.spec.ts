@@ -53,16 +53,44 @@ test.describe("SEO: metadata completeness across every public page", () => {
     }
   }
 
-  test("the homepage title is exactly the site name, not doubled by the layout's title template", async ({
+  test("the homepage title is the descriptive one, with the site name once, not doubled by a template", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle("Enactus Mannheim");
+    await expect(page).toHaveTitle("Enactus Mannheim, Studierendeninitiative der Uni Mannheim");
+    await expect(page).not.toHaveTitle(/Enactus Mannheim.*Enactus Mannheim/);
   });
 
-  test("every other page's title carries the template suffix exactly once", async ({ page }) => {
+  test("every other page's title names the site exactly once", async ({ page }) => {
     await page.goto("/prozess");
-    await expect(page).toHaveTitle(/^Prozess, Enactus Mannheim$/);
+    await expect(page).toHaveTitle("Prozess: vom ersten Pitch zur Ausgründung, Enactus Mannheim");
+    await page.goto("/en/projekte/mealyo");
+    await expect(page).toHaveTitle("Mealyo: Enactus Mannheim project");
+  });
+
+  test("share metadata is complete, and the share card it points at is a real image", async ({ page, request }) => {
+    for (const url of ["/prozess", "/en/prozess", "/projekte/mealyo", "/projekte/archiv"]) {
+      await page.goto(url);
+      const ogUrl = await page.locator('meta[property="og:url"]').getAttribute("content");
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(ogUrl, url).toBe(canonical);
+      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Enactus Mannheim");
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+        "content",
+        url.startsWith("/en") ? "en_US" : "de_DE",
+      );
+      const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+      expect(image, url).toMatch(/\/og\/.+\.png$/);
+      const response = await request.get(new URL(image!).pathname);
+      expect(response.status(), image!).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/png");
+      await expect(page.locator('meta[name="twitter:image"]').first()).toHaveAttribute("content", image!);
+    }
+  });
+
+  test("the homepage shares the logo card", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /\/og\/home\.png$/);
   });
 });
 

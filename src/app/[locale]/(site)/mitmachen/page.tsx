@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { MitmachenFit } from "@/components/sections/MitmachenFit";
 import { MitmachenTimeline } from "@/components/sections/MitmachenTimeline";
@@ -19,15 +18,8 @@ type PageProps = {
 // see _lib/createComingSoonPage.tsx, which this page replaces now that the
 // content exists.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const t = await getTranslations({ locale, namespace: "Routes" });
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  return {
-    title: t("mitmachen"),
-    description: tSeo("mitmachen"),
-    alternates: pageAlternates("/mitmachen", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("mitmachen", "/mitmachen", resolveLocale(locale));
 }
 
 // No separate hero/intro section — the brief skips one, so MitmachenFit's

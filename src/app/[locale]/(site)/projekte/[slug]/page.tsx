@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { ProjectDetailPage } from "@/components/sections/ProjectDetailPage";
 import { projects } from "@/content/projects";
@@ -52,17 +52,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const t = await getTranslations({ locale, namespace: "Projects" });
   const tSeo = await getTranslations({ locale, namespace: "Seo" });
   const oneLiner = t(`${project.slug}.oneLiner` as ProjectCopyKey);
-  const description = oneLiner === ONE_LINER_PLACEHOLDER[locale] ? tSeo("projektFallback") : oneLiner;
+  // Without a real teaser the description states the one fact every project
+  // has, its status, instead of one sentence shared by all of them.
+  const description =
+    oneLiner === ONE_LINER_PLACEHOLDER[locale]
+      ? tSeo(`projectArchived.${project.status}`, { name: project.name })
+      : oneLiner;
 
-  return {
-    title: project.name,
-    description,
+  return buildPageMetadata({
     // The concrete slug, not the "/projekte/[slug]" template string —
     // localizedPath only translates the locale prefix, it doesn't resolve
     // dynamic segments, so passing the template through would put a
     // literal "[slug]" in the canonical URL.
-    alternates: pageAlternates(`/projekte/${project.slug}`, locale),
-  };
+    path: `/projekte/${project.slug}`,
+    locale,
+    title: tSeo("titles.project", { name: project.name }),
+    description,
+  });
 }
 
 // Stays lean on purpose (see ASSETS-TODO.md / the /projekte brief): every

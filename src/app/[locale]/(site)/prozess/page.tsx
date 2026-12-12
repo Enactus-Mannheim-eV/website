@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
 import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { ProcessIntro } from "@/components/sections/ProcessIntro";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
@@ -16,15 +15,8 @@ type PageProps = {
 // see _lib/createComingSoonPage.tsx, which this page replaces now that the
 // content exists.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const t = await getTranslations({ locale, namespace: "Routes" });
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  return {
-    title: t("prozess"),
-    description: tSeo("prozess"),
-    alternates: pageAlternates("/prozess", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("prozess", "/prozess", resolveLocale(locale));
 }
 
 // Rhythm: paper -> paper -> paper -> ink, one dark moment at the very end

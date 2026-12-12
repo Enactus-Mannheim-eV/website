@@ -351,16 +351,41 @@ site, 2026-12-12). `tests/unit/app/projectSlugRoute.test.ts` pins it.
 
 ## SEO
 
-- `generateMetadata` per route and locale, with OG images, a real
-  per-page/per-locale description, and a canonical URL — all three via the
-  shared `pageAlternates()` helper (`src/lib/seo.ts`) plus each page's own
-  `Seo.<key>` message, so a route can't end up with a canonical or hreflang
-  pair that doesn't match what it actually renders.
-- `hreflang` alternates between locales, reciprocal in both directions plus
-  `x-default` pointing at German (`pageAlternates()` again).
-- Organization structured data (JSON-LD, `components/OrganizationJsonLd.tsx`)
-  on the homepage only, sourced entirely from `content/org.ts` /
-  `content/navigation.ts` — never a fact invented for the schema alone.
+- `generateMetadata` per route and locale, built from one place:
+  `buildPageMetadata()` (`src/lib/seo.ts`) takes a path, a locale, a title and
+  a description and returns the exact title (the layout's template is
+  bypassed, each title already ends in the site name), canonical, hreflang
+  with `x-default`, and Open Graph and Twitter fields that cannot disagree
+  with them. Pages that keep their copy in the `Seo` messages call
+  `routeMetadata()` (`src/lib/pageMetadata.ts`); the project pages call
+  `buildPageMetadata()` directly. Titles live in `Seo.titles.*`, at most 60
+  characters, naming the site once (`tests/unit/messages/seoCopy.test.ts`).
+  An archived project without a teaser gets a description built from its
+  status (`Seo.projectArchived.*`), never a sentence shared by all of them.
+- **Share cards are static files** in `public/og/`, one per page type and
+  language plus one per project, rendered by
+  `npx tsx scripts/generate-og-images.mts` from the Routes messages and
+  `content/projects.ts`. No `next/og`. Next adds the app-level
+  `opengraph-image.png` only to pages that set no images of their own, so the
+  homepage names its card (`/og/home.png`, a copy) explicitly.
+  `tests/unit/lib/seo.test.ts` fails when a route or project has no card.
+  After adding a project or changing a title, rerun the script and commit the
+  PNGs.
+- **Structured data (JSON-LD)**, all from `content/` and the Routes messages
+  (`src/lib/structuredData.ts`): `Organization` and `WebSite` on both
+  homepages, `BreadcrumbList` on every other page. Checked against schema.org
+  and Google's breadcrumb rules with `@adobe/structured-data-validator` (kept
+  out of the repo, run against a local production build). There is
+  deliberately no `Event` for the Ideathon: Google requires a venue street
+  address, and the calendar stores only free text such as "MAFINEX,
+  Mannheim". A structured venue field would be the prerequisite. No
+  `JobPosting` either: the data has no `datePosted`.
+- **AI crawlers** (`robots.ts`): crawlers that build a search index or fetch
+  a page on a visitor's request are allowed (their private-path rules are
+  repeated in their own group, because a named group overrides `*`);
+  training crawlers and the Google and Apple training tokens are disallowed.
+  Names were checked against each vendor's documentation on 2026-12-12; the
+  two "-User" agents may ignore robots.txt by the vendors' own account.
 - **301 redirects from the old Webflow URLs** in `next.config.ts`: `/team`
   (→ `/`, since there's no dedicated team route on this site — the Vorstand
   only appears on the homepage), `/faq`, and the individual project pages.

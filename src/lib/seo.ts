@@ -32,3 +32,60 @@ export function pageAlternates(path: string, locale: Locale): Metadata["alternat
     },
   };
 }
+
+const SITE_NAME = "Enactus Mannheim";
+const OG_LOCALE = { de: "de_DE", en: "en_US" } as const;
+const OG_SIZE = { width: 1200, height: 630 } as const;
+
+/**
+ * The static share card for a page (public/og, scripts/generate-og-images.mts).
+ * The homepage's is the one logo-only card in both languages. Keyed off the
+ * unlocalized path, like everything else in this file, so a new route needs
+ * exactly one new card and tests/unit/lib/seo.test.ts fails until it has one.
+ */
+export function ogCardPath(path: string, locale: Locale): string {
+  if (path === "/") return "/og/home.png";
+  if (path === "/projekte/archiv") return `/og/projekte-archiv.${locale}.png`;
+  const project = /^\/projekte\/([a-z0-9-]+)$/.exec(path);
+  if (project) return `/og/projekt-${project[1]}.${locale}.png`;
+  return `/og/${path.slice(1)}.${locale}.png`;
+}
+
+/**
+ * Everything a public page's Metadata carries that depends on where it
+ * lives: an exact title (the layout's template is bypassed, each title
+ * already ends in the site name), the description, canonical and hreflang,
+ * and Open Graph and Twitter fields that always agree with them.
+ */
+export function buildPageMetadata(input: {
+  path: string;
+  locale: Locale;
+  title: string;
+  description: string;
+}): Metadata {
+  const { path, locale, title, description } = input;
+  const alternates = pageAlternates(path, locale);
+  const card = ogCardPath(path, locale);
+  const images = [{ url: card, ...OG_SIZE, alt: title }];
+  return {
+    title: { absolute: title },
+    description,
+    alternates,
+    openGraph: {
+      type: "website",
+      url: alternates?.canonical as string,
+      siteName: SITE_NAME,
+      locale: OG_LOCALE[locale],
+      alternateLocale: [OG_LOCALE[locale === "de" ? "en" : "de"]],
+      title,
+      description,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: images.map((image) => image.url),
+    },
+  };
+}
