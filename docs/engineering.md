@@ -294,6 +294,24 @@ board member can delete a single entry directly from this page.
 - Hero video: `muted playsinline preload="metadata"` with a poster frame, static
   image fallback on mobile.
 - Route-level code splitting; no barrel imports that pull in unused components.
+- The hero's still frame is a prioritised `next/image` beneath the video at
+  every width (`HomeHero.tsx`); the `<video>` carries no `poster` of its own, so
+  the frame is fetched once and found in the initial HTML, not after the video
+  element parses.
+- Decorative logo walls ship as small WebPs, not handover PNGs
+  (`scripts/shrink-logos.mjs`, 160px) and load lazily; an eager image inside
+  a `display: none` subtree is still fetched, which is how phones used to
+  download the whole desktop wall.
+- Zod runs in jitless mode in the browser (`src/instrumentation-client.ts`):
+  its `new Function` capability probe is otherwise reported as a CSP
+  violation on every page. Verified on a production build, headers unchanged.
+- Files in `public/` are cached for a day (`src/lib/assetCacheHeaders.ts`),
+  see `docs/content-guide.md` for what that means when replacing a file.
+- Measured 2026-12-12 on the live site: the main-thread cost on a throttled
+  phone is React and Next hydrating the page (one 75 kB chunk, about a
+  second of scripting), not any single section. `next/dynamic` on the small
+  client components was not worth doing; the lever that would matter is
+  hydrating less, which is an architecture change, not a tweak.
 
 ## Caching
 
@@ -444,6 +462,13 @@ traversal of the homepage without a mouse.
 
 **Accessibility.** `axe-core` assertions in component tests and on every page in
 e2e. Zero violations is the passing bar.
+The e2e scans go through `tests/e2e/helpers/axe.ts`, which asks for reduced
+motion before scanning: axe 4.14 and later reads text colour from the
+element's current opacity, so a scan taken during a section's entrance fade
+reports contrast failures the settled page does not have. Reduced motion also
+settles the page into the state a contrast check is about, and it showed
+that the partner track used to become an unreachable sideways scroller
+under that preference.
 
 ### Conventions
 
