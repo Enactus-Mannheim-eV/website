@@ -295,7 +295,8 @@
   },
   "AlumniEmployers": {
     "eyebrow": "Alumni",
-    "title": "Wo unsere Alumni heute arbeiten"
+    "title": "Wo unsere Alumni heute arbeiten",
+    "selection": "Alumni von Enactus Mannheim arbeiten heute unter anderem bei {names}."
   },
   "AlumniVoices": {
     "eyebrow": "Wohin es führt",

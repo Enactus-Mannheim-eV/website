@@ -23,6 +23,20 @@ describe("AlumniEmployers", () => {
     ).toBeInTheDocument();
   });
 
+  // The wall is aria-hidden, so this sentence is the only place the companies
+  // exist as text. It must stay visible: text that only crawlers or screen
+  // readers could see would read as cloaking.
+  it("names a selection of employers in one visible sentence, joined with a locale-correct list", () => {
+    renderWithIntl(<AlumniEmployers />);
+    const sentence = screen.getByText(/^Alumni von Enactus Mannheim arbeiten heute unter anderem bei /);
+    expect(sentence).toBeVisible();
+    expect(sentence.className).not.toMatch(/sr-only|hidden/);
+    expect(sentence).toHaveTextContent(
+      "McKinsey & Company, BCG, Bain & Company, KPMG, Deloitte, PwC, EY-Parthenon, BASF, Porsche und Deutsche Bundesbank.",
+    );
+    expect(sentence.closest("[aria-hidden='true']")).toBeNull();
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = renderWithIntl(<AlumniEmployers />);
     expect(await axe(container)).toHaveNoViolations();

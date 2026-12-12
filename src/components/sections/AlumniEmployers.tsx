@@ -1,10 +1,10 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ThreadSegment } from "@/components/motion/ThreadSegment";
 import { ProximityGroup } from "@/components/motion/ProximityGroup";
-import { alumniEmployers } from "@/content/alumniEmployers";
+import { alumniEmployerHighlightNames, alumniEmployers } from "@/content/alumniEmployers";
 
 // Where our alumni work today, run full-bleed as this section's own
 // wallpaper (board brief, 2026-08-19) — see content/alumniEmployers.ts. Its
@@ -149,9 +149,10 @@ function AlumniLogoStrip() {
 // the layout this replaces.
 export function AlumniEmployers() {
   const t = useTranslations("AlumniEmployers");
+  const format = useFormatter();
 
   return (
-    <Section className="relative isolate overflow-hidden md:min-h-[32rem]">
+    <Section className="relative isolate flex flex-col overflow-hidden md:min-h-[32rem]">
       <div className="hidden md:block">
         <AlumniLogoField />
       </div>
@@ -183,7 +184,7 @@ export function AlumniEmployers() {
           static text and AlumniLogoStrip is aria-hidden decoration (its own
           comment: no logo links out) — neither needs pointer events, so
           letting them all inherit none costs nothing. */}
-      <Container className="relative flex flex-col gap-10 pointer-events-none">
+      <Container className="relative flex flex-col gap-10 pointer-events-none md:flex-1">
         {/* A soft radial fade, not a flat bg-paper panel: the golden thread
             (ThreadSegment above) bows through this exact top-left region on
             its way from the top of the section back toward centre, and a
@@ -215,6 +216,24 @@ export function AlumniEmployers() {
         </div>
         <div className="md:hidden">
           <AlumniLogoStrip />
+        </div>
+        {/* The logo wall is aria-hidden decoration, so this one sentence is
+            where the companies exist as text: for screen readers, and for
+            anything that reads the page rather than looking at it. Visible
+            on purpose, small and quiet, never hidden for sighted visitors.
+            Same radial paper fade as the heading above so the wall behind
+            it, and the golden thread, stay uncut. mt-auto parks it at the
+            bottom of the section from md up, where the wall fills the
+            background; below md it simply follows the strip. */}
+        <div
+          className="inline-flex self-start p-8 md:mt-auto md:p-12"
+          style={{
+            background: "radial-gradient(ellipse closest-side at center, var(--color-paper) 55%, transparent 100%)",
+          }}
+        >
+          <p className="max-w-xl text-body-s opacity-70">
+            {t("selection", { names: format.list(alumniEmployerHighlightNames(), { type: "conjunction" }) })}
+          </p>
         </div>
       </Container>
     </Section>
