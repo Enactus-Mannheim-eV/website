@@ -43,11 +43,12 @@ const DESKTOP = { "(min-width: 768px)": true, "(prefers-reduced-motion: reduce)"
 const PHONE = { "(min-width: 768px)": false, "(prefers-reduced-motion: reduce)": false };
 
 describe("HeroVideo", () => {
-  it("carries the real poster and source, muted, looping and inline", () => {
+  it("carries the real source, muted, looping and inline, and no poster of its own", () => {
     mockQueries(DESKTOP);
     const { container } = render(<HeroVideo />);
     const video = container.querySelector("video")!;
-    expect(video).toHaveAttribute("poster", "/video/hero-poster.jpg");
+    // The still frame is HomeHero's prioritised image, not a second request.
+    expect(video).not.toHaveAttribute("poster");
     expect(video.querySelector("source")).toHaveAttribute("src", "/video/hero-video.webm");
     expect(video).toHaveProperty("muted", true);
     expect(video).toHaveAttribute("loop");

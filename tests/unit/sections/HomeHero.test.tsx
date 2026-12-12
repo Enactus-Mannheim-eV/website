@@ -68,15 +68,28 @@ describe("HomeHero", () => {
     const { container } = renderWithIntl(<HomeHero />);
     const posterImage = container.querySelector('img[src*="hero-poster.jpg"]');
     expect(posterImage).toBeInTheDocument();
-    expect(posterImage).toHaveClass("md:hidden");
   });
 
-  it("renders the hero video with the real poster and source at desktop width", () => {
+  // The still is the LCP element at every width, so it must be a real,
+  // visible, prioritised image in the initial markup, not hidden at md.
+  it("keeps the still image at every width, loaded eagerly and never hidden", () => {
+    mockIntersectionObserver();
+    mockMatchMedia(true);
+    const { container } = renderWithIntl(<HomeHero />);
+    const posterImage = container.querySelector('img[src*="hero-poster.jpg"]');
+    expect(posterImage).toBeInTheDocument();
+    expect(posterImage).not.toHaveClass("md:hidden");
+    expect(posterImage).not.toHaveAttribute("loading", "lazy");
+    expect(posterImage).toHaveAttribute("fetchpriority", "high");
+  });
+
+  it("renders the hero video with the real source at desktop width, stacked above the still", () => {
     mockIntersectionObserver();
     mockMatchMedia(true);
     const { container } = renderWithIntl(<HomeHero />);
     const video = container.querySelector("video");
-    expect(video).toHaveAttribute("poster", "/video/hero-poster.jpg");
+    expect(video).not.toHaveAttribute("poster");
+    expect(video).toHaveClass("relative");
     expect(video!.querySelector("source")).toHaveAttribute("src", "/video/hero-video.webm");
   });
 
