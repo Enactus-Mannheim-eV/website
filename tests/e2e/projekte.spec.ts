@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 test.describe("/projekte", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/projekte");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -80,7 +80,7 @@ test.describe("/projekte", () => {
 test.describe("/projekte/archiv", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/projekte/archiv");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -118,7 +118,7 @@ test.describe("/projekte/[slug]", () => {
 
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await openProject(page, "smilegreen");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

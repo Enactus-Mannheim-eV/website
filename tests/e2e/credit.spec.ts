@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 const CASES = [
@@ -54,7 +54,7 @@ test.describe("developer credit in the footer", () => {
 
   test("has no automatically detectable accessibility violations in the footer", async ({ page }) => {
     await page.goto("/");
-    const results = await new AxeBuilder({ page }).include("footer").analyze();
+    const results = await (await axeBuilder(page)).include("footer").analyze();
     expect(results.violations).toEqual([]);
   });
 

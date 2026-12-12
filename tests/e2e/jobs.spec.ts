@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -57,6 +57,8 @@ test.describe("/jobs", () => {
 
     const link = page.getByRole("link", { name: /Werkstudent:in Consulting bei SZA/ });
     await expect(link).toHaveAttribute("href", WERKSTUDENT_JOB.applyUrl);
+    // WCAG 2.5.3, label in name: the accessible name starts with the words on the button.
+    await expect(link).toHaveAccessibleName(/^Zur Stellenanzeige/);
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
@@ -84,7 +86,7 @@ test.describe("/jobs", () => {
 
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await gotoWithJobs(page, [WERKSTUDENT_JOB, PRAKTIKUM_JOB]);
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

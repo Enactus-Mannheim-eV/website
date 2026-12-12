@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -177,7 +177,7 @@ async function uploadCv(page: Page) {
 test.describe("/mitmachen", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/mitmachen");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -185,7 +185,7 @@ test.describe("/mitmachen", () => {
     page,
   }) => {
     await page.goto("/en/mitmachen");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -520,7 +520,7 @@ test.describe("/mitmachen", () => {
     await page.goto("/mitmachen");
     await expect(page.getByText("(Optional) Verfügbarkeit für ein Bewerbungsgespräch")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -534,7 +534,7 @@ test.describe("/mitmachen", () => {
     await page.goto("/en/mitmachen");
     await expect(page.getByText("(Optional) Availability for an interview")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 // Easter egg 5/7 (docs/eastereggs.md) — the 404 page reads as a small
@@ -52,7 +52,7 @@ test.describe("404 page", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/this-page-does-not-exist");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

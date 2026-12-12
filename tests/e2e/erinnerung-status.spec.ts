@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 // The reminder double-opt-in confirm/unsubscribe landing page
@@ -68,7 +68,7 @@ test.describe("/erinnerung-status", () => {
   test("has no automatically detectable accessibility violations, for each state", async ({ page }) => {
     for (const status of ["confirmed", "already-confirmed", "unsubscribed", "invalid", "rate-limited"]) {
       await page.goto(`/erinnerung-status?status=${status}`);
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await (await axeBuilder(page)).analyze();
       expect(results.violations, status).toEqual([]);
     }
   });

@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 test.describe("homepage", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -288,6 +288,26 @@ test.describe("homepage under reduced motion", () => {
     await page.locator("video").waitFor({ state: "attached" });
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => document.querySelector("video")!.paused)).toBe(true);
+  });
+
+  // A sideways scroll region is unreachable by keyboard (axe: scrollable-
+  // region-focusable), so under reduced motion the partner track wraps onto
+  // rows instead and every logo sits inside the viewport.
+  test("shows the partner logos wrapped on rows, not in a sideways scroller", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const logos = page.locator("img[alt='SZA'], img[alt='KPMG']");
+    await logos.first().scrollIntoViewIfNeeded();
+    const scrollers = await page.evaluate(() =>
+      [...document.querySelectorAll("div")].filter(
+        (el) => getComputedStyle(el).overflowX === "auto" && el.scrollWidth > el.clientWidth,
+      ).length,
+    );
+    expect(scrollers).toBe(0);
+    for (const box of await logos.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right))) {
+      expect(box).toBeLessThanOrEqual(1280);
+    }
   });
 
   test("shows the golden thread in full instead of revealing it on scroll", async ({ page }) => {

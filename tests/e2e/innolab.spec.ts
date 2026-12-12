@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 test.describe("/innolab", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/innolab");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -98,7 +98,7 @@ test.describe("/innolab", () => {
 
   test("has no automatically detectable accessibility violations on the English route", async ({ page }) => {
     await page.goto("/en/innolab");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 });
