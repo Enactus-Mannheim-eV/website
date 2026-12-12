@@ -44,6 +44,21 @@ describe("PartnerTiers", () => {
     expect(container.querySelectorAll("[title]")).toHaveLength(0);
   });
 
+  // A linked tile's accessible name is the link's aria-label; the image's alt
+  // adds the partner's name for readers that only see images, without being
+  // announced twice. An unlinked tile keeps alt="" because the sr-only name
+  // already covers it.
+  it("names a linked partner's logo image, and leaves an unlinked one to its sr-only name", () => {
+    const { container } = renderWithIntl(<PartnerTiers />);
+    const linked = screen.getByRole("link", { name: "Website von SZA öffnet in neuem Tab" });
+    expect(linked.querySelector("img")).toHaveAttribute("alt", "SZA");
+    const unlinkedNames = container.querySelectorAll("li > span.sr-only");
+    expect(unlinkedNames.length).toBeGreaterThan(0);
+    for (const name of unlinkedNames) {
+      expect(name.parentElement?.querySelector("img")).toHaveAttribute("alt", "");
+    }
+  });
+
   it("shows an empty-state note for the Advisor tier, which has no partner yet", () => {
     renderWithIntl(<PartnerTiers />);
     expect(screen.getByText("Noch kein Advisor-Partner öffentlich bestätigt.")).toBeInTheDocument();
