@@ -52,6 +52,10 @@ const pressStart2P = localFont({
   weight: "400",
   style: "normal",
   display: "swap",
+  // Only the easter egg's CSS layer ever uses it, so every visitor was
+  // preloading a font they will not see. The @font-face still ships; the
+  // browser fetches the file the moment the mode first renders text with it.
+  preload: false,
 });
 
 export function generateStaticParams() {
