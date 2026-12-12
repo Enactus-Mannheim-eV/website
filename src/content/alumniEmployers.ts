@@ -26,7 +26,7 @@ const alumniEmployerSchema = z.object({
 export type AlumniEmployer = z.infer<typeof alumniEmployerSchema>;
 
 function employer(slug: string, name: string): AlumniEmployer {
-  return alumniEmployerSchema.parse({ slug, name, logo: `/brand/alumni-employers/${slug}.png` });
+  return alumniEmployerSchema.parse({ slug, name, logo: `/brand/alumni-employers/${slug}.webp` });
 }
 
 export const alumniEmployers: AlumniEmployer[] = [

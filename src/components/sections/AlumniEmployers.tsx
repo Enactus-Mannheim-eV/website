@@ -48,9 +48,20 @@ function AlumniLogoField() {
             {/* eslint-disable-next-line @next/next/no-img-element -- decorative,
                 repeated background texture: next/image's optimization
                 pipeline (blur placeholder, srcset) is pure overhead here,
-                the source files are already small, and the browser caches
-                every repeat of the same URL as one fetch. */}
-            <img src={employer.logo} alt="" className="h-8 w-full object-contain sm:h-10" />
+                the source files are 160px WebPs (scripts/shrink-logos.mjs),
+                and the browser caches every repeat of the same URL as one
+                fetch. Lazy, because this field sits inside `hidden md:block`:
+                an eager image in a display:none subtree is still fetched, so
+                a phone used to download all of them for nothing. */}
+            <img
+              src={employer.logo}
+              alt=""
+              width={160}
+              height={160}
+              loading="lazy"
+              decoding="async"
+              className="h-8 w-full object-contain sm:h-10"
+            />
           </div>
         ))}
       </ProximityGroup>
@@ -96,7 +107,15 @@ function AlumniLogoStrip() {
             <div key={employer.slug} className="flex h-11 items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element -- see
                   AlumniLogoField's identical comment above. */}
-              <img src={employer.logo} alt="" className="h-7 w-full object-contain" />
+              <img
+                src={employer.logo}
+                alt=""
+                width={160}
+                height={160}
+                loading="lazy"
+                decoding="async"
+                className="h-7 w-full object-contain"
+              />
             </div>
           ))}
         </div>

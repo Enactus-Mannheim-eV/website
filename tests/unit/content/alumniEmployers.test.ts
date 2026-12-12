@@ -9,7 +9,7 @@ describe("content/alumniEmployers", () => {
 
   it("points every logo at the alumni-employers brand folder", () => {
     for (const employer of alumniEmployers) {
-      expect(employer.logo).toBe(`/brand/alumni-employers/${employer.slug}.png`);
+      expect(employer.logo).toBe(`/brand/alumni-employers/${employer.slug}.webp`);
     }
   });
 
@@ -21,7 +21,7 @@ describe("content/alumniEmployers", () => {
 
   it("rejects a malformed slug", () => {
     expect(() =>
-      alumniEmployerSchema.parse({ slug: "BASF", name: "BASF", logo: "/brand/alumni-employers/basf.png" }),
+      alumniEmployerSchema.parse({ slug: "BASF", name: "BASF", logo: "/brand/alumni-employers/basf.webp" }),
     ).toThrow();
   });
 });
