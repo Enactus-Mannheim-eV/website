@@ -291,7 +291,7 @@
     "emptyCta": "Kontakt aufnehmen",
     "emptyFiltered": "Keine Stellen für diese Auswahl.",
     "applyCta": "Zur Stellenanzeige",
-    "applyCtaLabel": "{title} bei {company} in neuem Tab öffnen"
+    "applyCtaLabel": "Zur Stellenanzeige: {title} bei {company}, öffnet in neuem Tab"
   },
   "AlumniEmployers": {
     "eyebrow": "Alumni",

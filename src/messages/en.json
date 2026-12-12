@@ -291,7 +291,7 @@
     "emptyCta": "Get in touch",
     "emptyFiltered": "No positions match this filter.",
     "applyCta": "View job posting",
-    "applyCtaLabel": "Open {title} at {company} in a new tab"
+    "applyCtaLabel": "View job posting: {title} at {company}, opens in a new tab"
   },
   "AlumniEmployers": {
     "eyebrow": "Alumni",
