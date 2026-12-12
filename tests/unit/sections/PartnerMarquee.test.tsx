@@ -36,10 +36,15 @@ describe("PartnerMarquee", () => {
     }
   });
 
-  it("keeps the viewport non-scrolling by default, scrollable only under reduced motion", () => {
+  // A sideways scroll region cannot be focused or scrolled by keyboard (axe:
+  // scrollable-region-focusable). Under reduced motion the track wraps onto
+  // rows instead; the e2e suite checks that nothing actually scrolls.
+  it("wraps onto rows under reduced motion instead of becoming a scroller", () => {
     const { container } = renderWithIntl(<PartnerMarquee />);
     const viewport = container.querySelector(".overflow-hidden");
-    expect(viewport).toHaveClass("motion-reduce:overflow-x-auto");
+    expect(viewport).not.toHaveClass("motion-reduce:overflow-x-auto");
+    expect(viewport).toHaveClass("motion-reduce:overflow-visible");
+    expect(viewport!.firstElementChild).toHaveClass("motion-reduce:flex-wrap", "motion-reduce:animate-none");
   });
 
   it("has no accessibility violations", async () => {
