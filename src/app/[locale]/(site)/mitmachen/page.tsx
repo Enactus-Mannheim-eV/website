@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { MitmachenFit } from "@/components/sections/MitmachenFit";
 import { MitmachenTimeline } from "@/components/sections/MitmachenTimeline";
 import { MitmachenApplication } from "@/components/sections/MitmachenApplication";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // SectionHeading carries the page's one h1. No FAQ, no alumni statements
 // here either: those live on /kontakt and the homepage respectively.
 export default async function MitmachenPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
   const [recruitingWindows, interviewWindows, projectAreas, departments] = await Promise.all([
     getRecruitingWindows(),
     getRecruitingWindowsWithInterviewGrid(),
@@ -43,6 +44,7 @@ export default async function MitmachenPage({ params }: PageProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "mitmachen" }]} />
       <MitmachenFit />
       <MitmachenTimeline />
       <MitmachenApplication

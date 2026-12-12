@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { ProjectsArchive } from "@/components/sections/ProjectsArchive";
 
 type PageProps = {
@@ -21,7 +22,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProjectsArchivePage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
+  const t = await getTranslations({ locale, namespace: "ProjectsArchivePage" });
 
-  return <ProjectsArchive />;
+  return (
+    <>
+      <BreadcrumbJsonLd
+        locale={locale}
+        trail={[{ routeKey: "projekte" }, { path: "/projekte/archiv", name: t("title") }]}
+      />
+      <ProjectsArchive />
+    </>
+  );
 }

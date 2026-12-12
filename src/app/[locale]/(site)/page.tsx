@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
 import { OrganizationJsonLd } from "@/components/OrganizationJsonLd";
+import { WebSiteJsonLd } from "@/components/WebSiteJsonLd";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { PartnerMarquee } from "@/components/sections/PartnerMarquee";
 import { HomeKpis } from "@/components/sections/HomeKpis";
@@ -57,6 +58,7 @@ export default async function HomePage({ params }: PageProps) {
   return (
     <>
       <OrganizationJsonLd description={tSeo("home")} />
+      <WebSiteJsonLd locale={locale} />
       <HomeHero />
       <PartnerMarquee />
       {/* No label here: the figures below name themselves, and a

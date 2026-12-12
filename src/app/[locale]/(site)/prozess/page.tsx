@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { ProcessIntro } from "@/components/sections/ProcessIntro";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { ProjectGuideDownload } from "@/components/sections/ProjectGuideDownload";
@@ -36,10 +37,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // (see threadRoute.ts) — carrying it down every page turned the one
 // memorable element into wallpaper.
 export default async function ProcessPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "prozess" }]} />
       <ProcessIntro />
       <ProcessTimeline />
       <ProjectGuideDownload />

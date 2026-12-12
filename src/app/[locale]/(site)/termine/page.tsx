@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { EventCalendar } from "@/components/sections/EventCalendar";
 import { getCalendarEvents, getServerNowMs } from "@/lib/calendarEvents";
 
@@ -28,12 +29,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // just that component with its server-fetched data, unchanged from how the
 // homepage rendered it.
 export default async function TerminePage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
   const events = await getCalendarEvents();
   // The server's own render-time clock, passed down so EventCalendar's
   // first client render can agree with the server exactly — see that
   // component's own comment on why this isn't read from useNow() instead.
   const nowMs = getServerNowMs();
 
-  return <EventCalendar events={events} initialNowMs={nowMs} />;
+  return (
+    <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "termine" }]} />
+      <EventCalendar events={events} initialNowMs={nowMs} />
+    </>
+  );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { JobsSection } from "@/components/sections/JobsSection";
 import { getJobPostings } from "@/lib/jobPostings";
 
@@ -26,8 +27,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // conditional (see the site layout's own comment); this page never checks
 // that flag itself.
 export default async function JobsPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
   const jobs = await getJobPostings();
 
-  return <JobsSection jobs={jobs} />;
+  return (
+    <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "jobs" }]} />
+      <JobsSection jobs={jobs} />
+    </>
+  );
 }

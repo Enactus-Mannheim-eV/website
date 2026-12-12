@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { KontaktContent } from "@/components/sections/KontaktContent";
 
 type PageProps = {
@@ -21,7 +22,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function KontaktPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
-  return <KontaktContent />;
+  return (
+    <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "kontakt" }]} />
+      <KontaktContent />
+    </>
+  );
 }

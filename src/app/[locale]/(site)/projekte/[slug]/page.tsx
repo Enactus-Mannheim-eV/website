@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { ProjectDetailPage } from "@/components/sections/ProjectDetailPage";
 import { projects } from "@/content/projects";
 
@@ -69,11 +70,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // with the archive grid's link targets, so a new content/projects.ts entry
 // never needs a new route file.
 export default async function ProjectPage({ params }: PageProps) {
-  const { locale, slug } = await params;
-  await requireLocale(Promise.resolve({ locale }));
+  const { slug } = await params;
+  const locale = await requireLocale(params);
 
   const project = findProject(slug);
   if (!project) notFound();
 
-  return <ProjectDetailPage project={project} />;
+  return (
+    <>
+      <BreadcrumbJsonLd
+        locale={locale}
+        trail={[{ routeKey: "projekte" }, { path: `/projekte/${project.slug}`, name: project.name }]}
+      />
+      <ProjectDetailPage project={project} />
+    </>
+  );
 }

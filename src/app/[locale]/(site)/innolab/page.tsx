@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { InnoLabHero } from "@/components/sections/InnoLabHero";
 import { InnoLabPaths } from "@/components/sections/InnoLabPaths";
 import { InnoLabSteps } from "@/components/sections/InnoLabSteps";
@@ -26,10 +27,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function InnoLabPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "innolab" }]} />
       <InnoLabHero />
       <InnoLabPaths />
       <InnoLabSteps />

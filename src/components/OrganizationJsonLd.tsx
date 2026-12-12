@@ -1,5 +1,7 @@
 import { org, socialLinks } from "@/content/org";
 import { siteUrl } from "@/lib/siteUrl";
+import { organizationId } from "@/lib/structuredData";
+import { JsonLd } from "@/components/JsonLd";
 
 /**
  * Organization structured data (schema.org JSON-LD), homepage only — the
@@ -15,7 +17,9 @@ export function OrganizationJsonLd({ description }: { description: string }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": organizationId(base),
     name: org.legalName,
+    alternateName: org.shortName,
     url: base,
     logo: `${base}/icon.png`,
     description,
@@ -34,13 +38,5 @@ export function OrganizationJsonLd({ description }: { description: string }) {
     sameAs: socialLinks.map((link) => link.href),
   };
 
-  return (
-    // Static, server-controlled data only — no user input ever reaches
-    // this — but the `<` escape is cheap insurance against a future edit
-    // introducing a value that could otherwise break out of the script tag.
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-    />
-  );
+  return <JsonLd data={jsonLd} />;
 }

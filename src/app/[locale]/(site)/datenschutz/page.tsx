@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { Datenschutz } from "@/components/sections/Datenschutz";
 
 type PageProps = {
@@ -21,6 +22,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function DatenschutzPage({ params }: PageProps) {
-  await requireLocale(params);
-  return <Datenschutz />;
+  const locale = await requireLocale(params);
+  return (
+    <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "datenschutz" }]} />
+      <Datenschutz />
+    </>
+  );
 }

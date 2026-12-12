@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { getCalendarEvents, getServerNowMs } from "@/lib/calendarEvents";
 import { IdeathonEventGate } from "@/components/sections/IdeathonEventGate";
 import { PartnerMarquee } from "@/components/sections/PartnerMarquee";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function IdeathonPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
   // Build/ISR-time only — IdeathonEventGate re-fetches the same data itself
   // on mount (GET /api/calendar-events) and prefers that result, the seam
@@ -35,6 +36,7 @@ export default async function IdeathonPage({ params }: PageProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "ideathon" }]} />
       <IdeathonEventGate events={events} initialNowMs={nowMs} />
       <PartnerMarquee showThread={false} />
       <IdeathonFaq />

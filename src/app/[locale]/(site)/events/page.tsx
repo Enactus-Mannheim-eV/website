@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
 import { pageAlternates } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { EventsIntro } from "@/components/sections/EventsIntro";
 import { EventsIdeathonCallout } from "@/components/sections/EventsIdeathonCallout";
 import { EventFormats } from "@/components/sections/EventFormats";
@@ -25,10 +26,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function EventsPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "events" }]} />
       <EventsIntro />
       <EventsIdeathonCallout />
       <EventFormats />
