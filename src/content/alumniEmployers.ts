@@ -32,7 +32,7 @@ function employer(slug: string, name: string): AlumniEmployer {
 export const alumniEmployers: AlumniEmployer[] = [
   employer("climentum-capital", "Climentum Capital"),
   employer("all-gravy", "all.gravy"),
-  employer("ey-parthenon", "EY Parthenon"),
+  employer("ey-parthenon", "EY-Parthenon"),
   employer("basf", "BASF"),
   employer("avelios-medical", "Avelios Medical"),
   employer("enpal", "Enpal"),
