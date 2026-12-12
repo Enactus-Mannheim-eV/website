@@ -80,6 +80,7 @@ gets fabricated to fill a gap — a row here and a `Placeholder` component inste
 | `src/content/innolab.ts`, `InnoLabSteps.tsx` | Fünf PDFs, eins pro Solo-Schritt, aus dem Board-Entwurf (`innolab.html`) | PDF, je Schritt | Der Entwurf selbst zeigt an diesen Stellen bereits nur leere Platzhalter-Elemente (kein Editorfehler dieser Portierung) — die Dateien existieren also noch nicht. Sobald sie vorliegen, `Placeholder`-Blöcke in `InnoLabSteps.tsx` durch echte Downloads ersetzen, analog zu `IdeathonTimeline.tsx`'s `scheduleGuide` |
 | `src/content/innolab.ts`, `InnoLabHero.tsx` | Konkreter Wochentag/Uhrzeit der InnoLab-Sessions | — | Der Entwurf nennt nur "Wöchentlich", keinen festen Termin. Aktuell als reine Kennzahl ohne Uhrzeit übernommen; sobald ein fester Slot feststeht, hier ergänzen |
 | `src/messages/{de,en}.json` (`InnoLabPage.paths.ideathon.description`) | Zuspitzung "die besten Teams ziehen direkt ins InnoLab ein" aus dem Board-Entwurf (`innolab.html`) | — | Nicht übernommen. `/ideathon` selbst bestätigt nur, dass die besten Teams beim Pitch Day das Inno Gating bekommen (`IdeathonPage.faq.afterIdeathon`), nicht dass das für den gesamten Solo-Weg der einzige Weg zur schnellen Aufnahme wäre — die Zuspitzung des Entwurfs geht darüber hinaus |
+| `content/projects.ts` (`images`), `ProjectDetailContent.tsx` | Beschreibende Alt-Texte für die Projektfotos | Ein Satz je Foto, was zu sehen ist | Seit 2026-12-12 ungelöst: jedes Foto eines Projekts trägt nur den Projektnamen als Alt-Text (z. B. dreimal „Mealyo"). Das ist für Screenreader und Bildsuche dünn. Die Fotos selbst kennen wir nicht, ein Satz je Bild darf nicht erfunden werden: der Vorstand beschreibt, was auf jedem Foto zu sehen ist, danach kann `images` von einer Pfadliste zu Pfad plus Alt-Text je Sprache erweitert werden |
 
 ## Hero video: measured, not yet re-encoded
 
@@ -121,23 +122,19 @@ the shipped file, and re-run `ffprobe` to confirm the target landed.
 
 ## Accepted dependency advisories
 
-`npm audit --omit=dev` reports 3 high-severity findings, all in packages that
-Next.js pins internally rather than something we installed directly. The only
-fix `npm audit fix --force` offers is a downgrade to `next@9.3.3`, which is not
-an option.
+State of 2026-12-12, after `next@16.5.1` and a non-forced `npm audit fix`.
+`npm audit --omit=dev` still reports one package with high severity (four
+entries, one chain). `npm audit` including dev tooling also lists `sharp`.
+Do not run `npm audit fix --force` for either: for the first it proposes a
+downgrade of `@vercel/blob` to 2.4.0.
 
-| Package | Advisories | Pinned by | Why not forced | Resolved when |
-| ------- | ---------- | --------- | --------------- | ------------- |
-| `postcss` (`node_modules/next/node_modules/postcss`, 8.4.31) | [GHSA-qx2v-qp2m-jg93](https://github.com/advisories/GHSA-qx2v-qp2m-jg93), [GHSA-6g55-p6wh-862q](https://github.com/advisories/GHSA-6g55-p6wh-862q), [GHSA-r28c-9q8g-f849](https://github.com/advisories/GHSA-r28c-9q8g-f849) — vulnerable range `<=8.5.17` | `next@16.2.11` (`dependencies.postcss` is a hard-pinned version, not a range) | `next@16.2.11` is already the `latest` npm dist-tag; no stable release exists that bumps this | `npm view next@latest dependencies` shows `postcss` `>8.5.17` |
-| `sharp` (`node_modules/sharp`, `^0.34.5`) | [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) (CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591) — vulnerable range `<0.35.0` | `next@16.2.11` (`optionalDependencies.sharp`) | Same as above — already on latest stable Next | `npm view next@latest optionalDependencies` shows `sharp` `>=0.35.0` |
+| Package | Advisory | Pulled in by | Why accepted | Resolved when |
+| ------- | -------- | ------------ | ------------ | ------------- |
+| `zod` 4.1.11 (`node_modules/@vercel/cli-config/node_modules/zod`) | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), memory exhaustion while validating oversized constrained collections, vulnerable range `<4.6.6` | `@vercel/blob@2.9.0` → `@vercel/oidc@3.8.10` → `@vercel/cli-config@0.3.1` | The copy validates Vercel's own OIDC and CLI configuration, never a visitor's input, so an attacker has no way to hand it an oversized collection. The site's own `zod` is 4.6.7, outside the range. `@vercel/blob` 2.x still depends on `@vercel/oidc` `^3.6.1`, so there is no clean path to a newer `cli-config` today. | `npm view @vercel/oidc@latest dependencies` lists a `@vercel/cli-config` above 0.3.5 **and** a `@vercel/blob` release accepts that `@vercel/oidc` major |
+| `sharp` 0.34.5 (devDependency) | [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) and two more on libheif and librsvg, vulnerable range `<=0.35.5-rc.1` | `package.json`, used only by `scripts/generate-icons.mjs`, `scripts/remove-logo-background.mjs` and `scripts/shrink-logos.mjs` | Runs by hand on the board's own image files, never at build or request time. Next brings its own `sharp` 0.35.6 for image optimisation, which is outside the range. | The next scheduled major pass: `sharp` 0.35 is a breaking range for a 0.x package, so it is not part of the patch-and-minor group |
 
-Checked 2026-07-25: `next@16.2.11` is both installed and the current `latest`
-dist-tag, so there is no stable upgrade to take. The `canary` channel
-(`16.3.0-canary.96`) bumps `sharp` to `^0.35.3` (fixed) but only bumps `postcss`
-to `8.5.10`, still inside the vulnerable `<=8.5.17` range — so even canary
-would not fully clear this, and a pre-release channel is not appropriate for a
-production site regardless.
+The three `postcss` and `sharp` findings pinned by `next@16.2.11` that this
+section used to track are gone: `next@16.5.1` no longer pins a vulnerable
+`postcss`, and its optional `sharp` is 0.35.6.
 
-Re-run `npm audit --omit=dev` after every Next.js upgrade (Dependabot now opens
-those PRs automatically) to check whether these have been resolved upstream.
-Do not run `npm audit fix --force` to silence them.
+Re-run `npm audit --omit=dev` after every Next.js or `@vercel/blob` upgrade.
