@@ -356,7 +356,13 @@ test.describe("the alumni employer wall", () => {
   // box never reached its own transparent stop before the box's top/bottom
   // edge, so the golden thread behind it vanished for the box's whole
   // height rather than just behind the letters.
-  test("keeps the logo grid hoverable at the heading's height, and the golden thread visible close around it", async ({
+  //
+  // Since the wall leaves a window for the heading (.alumni-wall-hole), no
+  // logo sits under the heading's box any more, so the hit test below
+  // checks the logos around it instead: directly above, directly below and
+  // beside the box, all of which the Container and the gradient box would
+  // have covered had either regained pointer events.
+  test("keeps the logo grid hoverable around the heading, and the golden thread visible close around it", async ({
     page,
     isMobile,
   }) => {
@@ -378,33 +384,29 @@ test.describe("the alumni employer wall", () => {
 
     await expect(container).toHaveCSS("pointer-events", "none");
 
-    // Neither the padded gradient box nor Container may catch a pointer
-    // meant for a real logo beneath: pick actual <img> logos from the grid
-    // whose own bounding box falls in the heading's row — one still inside
-    // the wrapper's padded box, one entirely outside it — rather than a
-    // blind pixel offset, since the auto-fill grid's column count (and so
-    // which exact pixel lands on an image vs. a gutter) shifts with viewport
-    // chrome (scrollbar width etc.) between machines.
-    const rowTop = wrapperBox.y;
-    const rowBottom = wrapperBox.y + wrapperBox.height;
-    const logos = page.locator('img[alt=""]');
+    // Real <img> logos picked by position rather than a blind pixel offset,
+    // since the grid's cell size shifts with viewport chrome (scrollbar
+    // width etc.) between machines.
+    const logos = page.locator('.alumni-logo-cell img[alt=""]');
     const logoCount = await logos.count();
-    let logoInsideWrapper: { x: number; y: number } | null = null;
-    let logoOutsideWrapper: { x: number; y: number } | null = null;
-    for (let i = 0; i < logoCount && (!logoInsideWrapper || !logoOutsideWrapper); i++) {
+    let above: { x: number; y: number } | null = null;
+    let below: { x: number; y: number } | null = null;
+    let beside: { x: number; y: number } | null = null;
+    for (let i = 0; i < logoCount && !(above && below && beside); i++) {
       const box = await logos.nth(i).boundingBox();
       if (!box) continue;
-      const centerY = box.y + box.height / 2;
-      if (centerY < rowTop || centerY > rowBottom) continue;
-      const center = { x: box.x + box.width / 2, y: centerY };
-      const withinWrapperX = center.x >= wrapperBox.x && center.x <= wrapperBox.x + wrapperBox.width;
-      if (withinWrapperX && !logoInsideWrapper) logoInsideWrapper = center;
-      if (!withinWrapperX && !logoOutsideWrapper) logoOutsideWrapper = center;
+      const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const withinX = center.x >= wrapperBox.x && center.x <= wrapperBox.x + wrapperBox.width;
+      if (withinX && center.y < wrapperBox.y && !above) above = center;
+      if (withinX && center.y > wrapperBox.y + wrapperBox.height && !below) below = center;
+      const sameRow = center.y >= wrapperBox.y && center.y <= wrapperBox.y + wrapperBox.height;
+      if (!withinX && sameRow && center.x > wrapperBox.x + wrapperBox.width && !beside) beside = center;
     }
-    expect(logoInsideWrapper, "a logo behind the heading's own padded box").not.toBeNull();
-    expect(logoOutsideWrapper, "a logo at the heading's row but outside its box").not.toBeNull();
+    expect(above, "a logo in the row above the heading's box").not.toBeNull();
+    expect(below, "a logo in the row below the heading's box").not.toBeNull();
+    expect(beside, "a logo at the heading's row, to the right of its box").not.toBeNull();
 
-    for (const point of [logoInsideWrapper!, logoOutsideWrapper!]) {
+    for (const point of [above!, below!, beside!]) {
       const tag = await page.evaluate(
         ({ x, y }) => document.elementFromPoint(x, y)?.tagName ?? null,
         point,
@@ -423,5 +425,87 @@ test.describe("the alumni employer wall", () => {
     expect(transparentStop).not.toBeNull();
     const transparentRadiusY = (Number(transparentStop![1]) / 100) * (wrapperBox.height / 2);
     expect(transparentRadiusY).toBeLessThan(textBox.height / 2 + 20);
+  });
+
+  // A logo is either wholly visible or not there: the heading used to sit on
+  // the wall behind a soft fade, which left logos half-swallowed behind the
+  // letters. The window in the wall is sized per breakpoint in globals.css
+  // (.alumni-wall), so this walks every width instead of trusting one.
+  // Sampled every 16px, plus either side of each breakpoint, at the layout
+  // width a scrollbar-less browser gives; the CSS table itself is computed
+  // for a 17px scrollbar as well.
+  test("leaves no logo behind the heading at any width, and no oversized empty window either", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "the logo wall is desktop-only (hidden md:block)");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const heading = page.getByRole("heading", { name: "Wo unsere Alumni heute arbeiten" });
+    await heading.scrollIntoViewIfNeeded();
+
+    const breakpointRems = [56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160];
+    const widths = new Set<number>();
+    for (let w = 768; w <= 2600; w += 16) widths.add(w);
+    for (const rem of breakpointRems) {
+      widths.add(rem * 16 - 1);
+      widths.add(rem * 16);
+    }
+
+    const failures: string[] = [];
+    for (const width of [...widths].sort((a, b) => a - b)) {
+      await page.setViewportSize({ width, height: 900 });
+      const result = await page.evaluate(() => {
+        const h = [...document.querySelectorAll("h2")].find((el) =>
+          el.textContent?.includes("Alumni heute"),
+        )!;
+        const text = h.parentElement!.getBoundingClientRect();
+        const cells = [...document.querySelectorAll(".alumni-logo-cell")].map((c) =>
+          c.getBoundingClientRect(),
+        );
+        const sameRow = (r: DOMRect) => r.bottom > text.top && r.top < text.bottom;
+        const overlapping = cells.filter(
+          (r) =>
+            r.right > text.left - 8 && r.left < text.right + 8 && r.bottom > text.top - 8 && r.top < text.bottom + 8,
+        ).length;
+        const rightOf = cells.filter((r) => sameRow(r) && r.left >= text.right).map((r) => r.left - text.right);
+        const leftOf = cells.filter((r) => sameRow(r) && r.right <= text.left).map((r) => text.left - r.right);
+        return {
+          overlapping,
+          gapRight: rightOf.length ? Math.min(...rightOf) : null,
+          gapLeft: leftOf.length ? Math.min(...leftOf) : null,
+        };
+      });
+      if (result.overlapping > 0) failures.push(`${width}px: ${result.overlapping} logo cell(s) touch the heading`);
+      if (result.gapRight !== null && result.gapRight > 360)
+        failures.push(`${width}px: ${Math.round(result.gapRight)}px empty to the right of the heading`);
+      if (result.gapLeft !== null && result.gapLeft > 360)
+        failures.push(`${width}px: ${Math.round(result.gapLeft)}px empty to the left of the heading`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  test("names the employers in a visible sentence under the wall, aligned with the heading", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "the wall layout is desktop-only; the sentence itself is covered by the unit test");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const sentence = page.getByText(/^Alumni von Enactus Mannheim arbeiten heute unter anderem bei /);
+    await sentence.scrollIntoViewIfNeeded();
+    await expect(sentence).toBeVisible();
+
+    const heading = page.getByRole("heading", { name: "Wo unsere Alumni heute arbeiten" });
+    const sentenceBox = (await sentence.boundingBox())!;
+    const headingBox = (await heading.boundingBox())!;
+    expect(Math.abs(sentenceBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+
+    // The wall clips its own overflow, so its box (not the lowest logo in the
+    // DOM) is where it ends.
+    const wallBox = (await page.locator(".alumni-wall").locator("xpath=..").boundingBox())!;
+    expect(sentenceBox.y, "the sentence starts below the wall, not inside it").toBeGreaterThanOrEqual(
+      wallBox.y + wallBox.height,
+    );
   });
 });
