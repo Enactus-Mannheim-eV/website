@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import robots from "@/app/robots";
+import robots, { AI_SEARCH_AND_FETCH_BOTS, AI_TRAINING_BOTS } from "@/app/robots";
+
+type Rule = { userAgent: string | string[]; allow?: string; disallow?: string | string[] };
 
 let mockHost: string | null = "enactus-mannheim.com";
 
@@ -25,25 +27,43 @@ describe("robots", () => {
     process.env.VERCEL_ENV = "production";
     mockHost = "enactus-mannheim.com";
     const result = await robots();
-    expect(result.rules).toMatchObject({ userAgent: "*", allow: "/" });
+    expect(result.rules).toEqual(expect.arrayContaining([expect.objectContaining({ userAgent: "*", allow: "/" })]));
   });
+
+  const PRIVATE = ["/api/", "/admin", "/en/admin", "/secret", "/en/secret", "/erinnerung-status", "/en/erinnerung-status"];
 
   it("disallows /api/, /admin, /secret, and /erinnerung-status in both locales when crawling is allowed", async () => {
     process.env.VERCEL_ENV = "production";
     mockHost = "enactus-mannheim.com";
-    const result = await robots();
-    const rules = result.rules as { disallow: string[] };
-    expect(rules.disallow).toEqual(
-      expect.arrayContaining([
-        "/api/",
-        "/admin",
-        "/en/admin",
-        "/secret",
-        "/en/secret",
-        "/erinnerung-status",
-        "/en/erinnerung-status",
-      ]),
-    );
+    const rules = (await robots()).rules as Rule[];
+    const everyone = rules.find((rule) => rule.userAgent === "*")!;
+    expect(everyone.disallow).toEqual(expect.arrayContaining(PRIVATE));
+  });
+
+  // A crawler that matches a named group ignores the "*" group, so a bot
+  // that is welcome must still be kept out of the private paths by its own group.
+  it("repeats the private paths in the group of every bot that is allowed in", async () => {
+    process.env.VERCEL_ENV = "production";
+    mockHost = "enactus-mannheim.com";
+    const rules = (await robots()).rules as Rule[];
+    const search = rules.find((rule) => Array.isArray(rule.userAgent) && rule.userAgent.includes("OAI-SearchBot"))!;
+    expect(search.allow).toBe("/");
+    expect(search.disallow).toEqual(expect.arrayContaining(PRIVATE));
+    expect(search.userAgent).toEqual([...AI_SEARCH_AND_FETCH_BOTS]);
+  });
+
+  it("welcomes AI search and on-demand fetching, and opts out of training only", async () => {
+    process.env.VERCEL_ENV = "production";
+    mockHost = "enactus-mannheim.com";
+    const rules = (await robots()).rules as Rule[];
+    const training = rules.find((rule) => Array.isArray(rule.userAgent) && rule.userAgent.includes("GPTBot"))!;
+    expect(training.disallow).toBe("/");
+    expect(training.userAgent).toEqual([...AI_TRAINING_BOTS]);
+    for (const bot of AI_SEARCH_AND_FETCH_BOTS) {
+      expect(AI_TRAINING_BOTS).not.toContain(bot as never);
+    }
+    expect(AI_TRAINING_BOTS).toEqual(expect.arrayContaining(["GPTBot", "ClaudeBot", "Google-Extended"]));
+    expect(AI_SEARCH_AND_FETCH_BOTS).toEqual(expect.arrayContaining(["OAI-SearchBot", "PerplexityBot", "Claude-SearchBot"]));
   });
 
   it("disallows everything when VERCEL_ENV isn't production", async () => {

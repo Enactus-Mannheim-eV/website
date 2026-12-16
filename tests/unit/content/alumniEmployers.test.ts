@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { alumniEmployers, alumniEmployerSchema } from "@/content/alumniEmployers";
+import {
+  ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS,
+  alumniEmployerHighlightNames,
+  alumniEmployers,
+  alumniEmployerSchema,
+} from "@/content/alumniEmployers";
 
 describe("content/alumniEmployers", () => {
   it("has one entry per company, no duplicate slugs", () => {
@@ -9,7 +14,7 @@ describe("content/alumniEmployers", () => {
 
   it("points every logo at the alumni-employers brand folder", () => {
     for (const employer of alumniEmployers) {
-      expect(employer.logo).toBe(`/brand/alumni-employers/${employer.slug}.png`);
+      expect(employer.logo).toBe(`/brand/alumni-employers/${employer.slug}.webp`);
     }
   });
 
@@ -21,7 +26,19 @@ describe("content/alumniEmployers", () => {
 
   it("rejects a malformed slug", () => {
     expect(() =>
-      alumniEmployerSchema.parse({ slug: "BASF", name: "BASF", logo: "/brand/alumni-employers/basf.png" }),
+      alumniEmployerSchema.parse({ slug: "BASF", name: "BASF", logo: "/brand/alumni-employers/basf.webp" }),
     ).toThrow();
+  });
+
+  // The sentence under the wall only ever names firms whose logo is above it.
+  it("highlights only employers that have a logo entry, once each", () => {
+    const known = new Set(alumniEmployers.map((employer) => employer.slug));
+    for (const slug of ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS) expect(known.has(slug), slug).toBe(true);
+    expect(new Set(ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS).size).toBe(ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS.length);
+    expect(alumniEmployerHighlightNames()).toHaveLength(ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS.length);
+  });
+
+  it("spells the highlighted names as the logos do", () => {
+    expect(alumniEmployerHighlightNames()).toContain("EY-Parthenon");
   });
 });

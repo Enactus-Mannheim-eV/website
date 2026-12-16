@@ -174,10 +174,12 @@
      confirming the local hour, per that component's own comment. */
   --animate-zzz-float: zzz-float 2.4s ease-in infinite;
 
-  /* 404 construction scene (not-found.tsx, easter egg 5/7) — a slow,
-     gentle bob for the scattered SDG tiles, so the page reads as a mildly
-     alive building site rather than a static graphic. Transform only. */
-  --animate-construction-float: construction-float 4.5s ease-in-out infinite;
+  /* 404 construction scene (ConstructionScene.tsx, easter egg 5/7) — the
+     crane's load swaying a couple of degrees on its cable, the only thing
+     that moves on the page. Transform only. Collapses to nothing under
+     prefers-reduced-motion via the blanket override below, so the scene
+     stands completely still there. */
+  --animate-crane-sway: crane-sway 6s ease-in-out infinite alternate;
 
   /* /secret's party logo (easter egg 7/7) — see the @keyframes' own comment
      for why this is a deliberate, contained exception to the usual
@@ -375,13 +377,12 @@ body {
   }
 }
 
-@keyframes construction-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes crane-sway {
+  from {
+    transform: rotate(-2deg);
   }
-  50% {
-    transform: translateY(-0.5rem);
+  to {
+    transform: rotate(2deg);
   }
 }
 
@@ -565,6 +566,80 @@ body {
           transform 150ms ease-out;
       }
     }
+  }
+
+  /* The alumni logo wall's grid, with a window left out for the section's
+     heading. A logo is either wholly visible or not rendered at all: the
+     heading used to sit on top of the wall behind a soft paper fade, which
+     left logos half-swallowed behind the letters. Leaving the cells out is
+     the fix, not a bigger fade.
+
+     Fixed column counts per breakpoint instead of auto-fill, because the
+     window is a grid item (`.alumni-wall-hole`) and a grid item can only
+     span a whole number of columns. The heading is 555px wide and sits in
+     the grid's second row at every width, but its left edge follows the
+     centred container from 1312px up, so the columns it covers shift. Each
+     row below is the worst case across its whole width range, with and
+     without a 17px scrollbar (media queries see the viewport, the grid sees
+     the viewport minus the scrollbar), plus a 12px margin. Cells stay
+     between ~117px and ~165px wide; the window never needs more than six.
+
+     Change the heading's size or the section's top padding and these rows
+     have to be recomputed: the e2e test "leaves no logo behind the heading"
+     measures every width listed here and fails on an overlap. */
+  .alumni-wall {
+    --wall-cols: 5;
+    --hole-start: 1;
+    --hole-span: 5;
+    grid-template-columns: repeat(var(--wall-cols), minmax(0, 1fr));
+  }
+
+  .alumni-wall-hole {
+    grid-column: var(--hole-start) / span var(--hole-span);
+    grid-row: 2;
+  }
+
+  @media (min-width: 56rem) {
+    .alumni-wall { --wall-cols: 6; }
+  }
+  @media (min-width: 64rem) {
+    .alumni-wall { --wall-cols: 7; }
+  }
+  @media (min-width: 72rem) {
+    .alumni-wall { --wall-cols: 8; }
+  }
+  @media (min-width: 80rem) {
+    .alumni-wall { --wall-cols: 9; }
+  }
+  @media (min-width: 88rem) {
+    .alumni-wall { --wall-cols: 10; --hole-span: 6; }
+  }
+  @media (min-width: 96rem) {
+    .alumni-wall { --wall-cols: 11; --hole-start: 2; --hole-span: 5; }
+  }
+  @media (min-width: 104rem) {
+    .alumni-wall { --wall-cols: 12; --hole-start: 2; --hole-span: 6; }
+  }
+  @media (min-width: 112rem) {
+    .alumni-wall { --wall-cols: 13; --hole-start: 3; --hole-span: 5; }
+  }
+  @media (min-width: 120rem) {
+    .alumni-wall { --wall-cols: 14; --hole-start: 3; --hole-span: 6; }
+  }
+  @media (min-width: 128rem) {
+    .alumni-wall { --wall-cols: 15; --hole-start: 4; --hole-span: 5; }
+  }
+  @media (min-width: 136rem) {
+    .alumni-wall { --wall-cols: 16; --hole-start: 4; --hole-span: 6; }
+  }
+  @media (min-width: 144rem) {
+    .alumni-wall { --wall-cols: 17; --hole-start: 5; --hole-span: 5; }
+  }
+  @media (min-width: 152rem) {
+    .alumni-wall { --wall-cols: 18; --hole-start: 5; --hole-span: 6; }
+  }
+  @media (min-width: 160rem) {
+    .alumni-wall { --hole-start: 6; --hole-span: 5; }
   }
 
   /* Pillars ("Was uns einzigartig macht") supporting text — title stays
@@ -900,11 +975,16 @@ body {
   padding-inline-end: 0;
 }
 
-/* The shared background for a section that reads as too flatly white:
+/* No page uses this utility any more: /events' Journeys section moved to
+   .corner-glow on 2026-08-25 and /projekte's active-projects section did the
+   same in 2026-12, because the ramp read as a stain there. It stays, with its
+   tests, rather than being deleted with its last consumer: it is a
+   board-requested background, and removing it is a separate decision. What
+   follows is the original reasoning, written while both pages used it.
+
+   The shared background for a section that reads as too flatly white:
    originally both /events' Journeys section and /projekte's active-projects
-   section (board brief, 2026-08-19); /projekte's active-projects section
-   only as of 2026-08-25, when Journeys moved to .corner-glow instead (this
-   file's own comment on that utility, below). A single named utility, not a
+   section (board brief, 2026-08-19). A single named utility, not a
    one-off gradient in the component's markup, so a future second consumer
    is guaranteed to render exactly the same tone — a drift here would be the
    same "two colors that should be one" mistake the calendar category
@@ -1029,7 +1109,12 @@ body {
    .signature-gradient (see that utility's own comment) — a soft corner
    glow rather than a directional ramp. Introduced 2026-08-25 for
    /ideathon's hero, then requested for /events' Journeys section too, in
-   place of .signature-gradient there. Three radial layers over the
+   place of .signature-gradient there, and for /projekte's active-projects
+   section as well (2026-12), which was the last consumer of the gradient.
+   Not mirrored there: flipped to the top left, the glow's peak would sit
+   under that section's muted label, where muted text fails contrast.
+
+   Three radial layers over the
    section's own solid ink surface (this utility only ever sets
    background-image, so surface="ink"'s bg-ink still has to be present
    underneath it): a gold glow toward the upper right, a faint white fleck
@@ -1062,8 +1147,9 @@ body {
     radial-gradient(circle at 90% 30%, rgba(255, 195, 33, 0.18), transparent 35%);
 }
 
-/* Hazard-stripe "under construction" tape — 404 page's crane/barrier
-   dressing (not-found.tsx, easter egg 5/7). Gold and ink are literally the
+/* Hazard-stripe "under construction" tape — the 404 page's floor, which the
+   crane, the tile tower and the barrier all stand on (not-found.tsx, easter
+   egg 5/7). Gold and ink are literally the
    same two tokens conventional hazard tape uses (yellow/black), so this
    reuses the brand palette rather than introducing a third color pair. */
 @utility hazard-stripes {

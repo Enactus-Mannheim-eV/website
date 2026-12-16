@@ -19,6 +19,12 @@ describe("OrganizationJsonLd", () => {
     expect(json["@type"]).toBe("Organization");
   });
 
+  it("carries a stable @id and the short name, so the WebSite node can reference it", () => {
+    const json = parsedJsonLd("A description.");
+    expect(json["@id"]).toMatch(/\/#organization$/);
+    expect(json.alternateName).toBe(org.shortName);
+  });
+
   it("uses the real legal name, founding year, and contact email from content/org.ts", () => {
     const json = parsedJsonLd("A description.");
     expect(json.name).toBe(org.legalName);

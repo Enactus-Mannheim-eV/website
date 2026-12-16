@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { JobsSection } from "@/components/sections/JobsSection";
 import { getJobPostings } from "@/lib/jobPostings";
 
@@ -10,15 +10,8 @@ type PageProps = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const t = await getTranslations({ locale, namespace: "Routes" });
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  return {
-    title: t("jobs"),
-    description: tSeo("jobs"),
-    alternates: pageAlternates("/jobs", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("jobs", "/jobs", resolveLocale(locale));
 }
 
 // Always reachable and in the sitemap, even with zero postings — the brief:
@@ -26,8 +19,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // conditional (see the site layout's own comment); this page never checks
 // that flag itself.
 export default async function JobsPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
   const jobs = await getJobPostings();
 
-  return <JobsSection jobs={jobs} />;
+  return (
+    <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "jobs" }]} />
+      <JobsSection jobs={jobs} />
+    </>
+  );
 }

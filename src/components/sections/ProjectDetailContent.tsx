@@ -80,13 +80,15 @@ function ProjectLeadCard({ lead, unverifiedEmailHint }: { lead: ProjectLead; unv
               </a>
             </PlaceholderMark>
           ))}
+        {/* min-h-6: WCAG 2.2's 24px minimum target size. The mono-xs label alone
+            is about 15px tall, which Lighthouse flags on every project page. */}
         {lead.linkedinUrl && (
           <a
             href={lead.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`LinkedIn, ${lead.name}`}
-            className="link-underline w-fit font-mono text-mono-xs uppercase opacity-70"
+            className="link-underline inline-flex min-h-6 w-fit items-center font-mono text-mono-xs uppercase opacity-70"
           >
             LinkedIn
           </a>

@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 test.describe("/impressum", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/impressum");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -12,7 +12,7 @@ test.describe("/impressum", () => {
     page,
   }) => {
     await page.goto("/en/impressum");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -48,7 +48,7 @@ test.describe("/impressum", () => {
 test.describe("/datenschutz", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/datenschutz");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -56,7 +56,7 @@ test.describe("/datenschutz", () => {
     page,
   }) => {
     await page.goto("/en/datenschutz");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

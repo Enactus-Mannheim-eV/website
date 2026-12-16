@@ -28,13 +28,16 @@ import { heroMedia } from "@/content/media";
 export function HomeHero() {
   const t = useTranslations("Hero");
   const rotating = t.raw("rotating") as string[];
-  // Below `md` the video never mounts at all (HeroVideo.tsx) — a still
-  // image takes its place so the hero shows a real frame instead of a flat
-  // ink fill. The video's own poster is the one still frame guaranteed to
+  // The still frame under the video at every width. Below `md` the video
+  // never mounts at all (HeroVideo.tsx), so this is the hero. From `md` up
+  // it is what paints first and what the video fades in over, and being a
+  // plain prioritised <img> in the initial HTML it is the LCP element the
+  // browser can find and fetch immediately, unlike a video's poster
+  // attribute. The video's own poster is the one still frame guaranteed to
   // exist and to already match the video's exact aspect ratio; a dedicated
   // mobileImageSrc remains unset (ASSETS-TODO.md) and is preferred over the
   // poster automatically once it is.
-  const mobileHeroImage = heroMedia.mobileImageSrc ?? heroMedia.posterSrc;
+  const heroStill = heroMedia.mobileImageSrc ?? heroMedia.posterSrc;
 
   return (
     <Section
@@ -42,10 +45,10 @@ export function HomeHero() {
       className="relative -mt-24 flex h-[78vh] flex-col overflow-hidden pt-16 pb-10 md:h-auto md:pt-36 md:pb-36"
     >
       <div aria-hidden="true" className="absolute inset-0">
-        <HeroVideo />
-        {mobileHeroImage && (
-          <Image src={mobileHeroImage} alt="" fill priority className="object-cover md:hidden" />
+        {heroStill && (
+          <Image src={heroStill} alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover" />
         )}
+        <HeroVideo />
         <div className="absolute inset-0 bg-ink/80" />
       </div>
 

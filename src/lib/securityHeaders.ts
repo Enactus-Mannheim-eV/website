@@ -74,4 +74,9 @@ export const SECURITY_HEADERS: { key: string; value: string }[] = [
   // than left to the browser's own default allowlist.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // Puts the site in its own browsing context group, so a window another
+  // origin opened (or that this one opens) cannot hold a reference to it.
+  // Nothing here uses window.open or a popup handshake: the CV upload is a
+  // plain fetch, and the YouTube embed is an iframe, which this does not touch.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];

@@ -5,6 +5,7 @@ import { renderWithIntl } from "../../fixtures/intl";
 import ErrorPage from "@/app/[locale]/error";
 import AdminErrorPage from "@/app/[locale]/admin/error";
 import AdminNotFound from "@/app/[locale]/admin/not-found";
+import NotFound from "@/app/[locale]/(site)/not-found";
 
 // admin/not-found.tsx is a server component and calls getTranslations from
 // next-intl/server, which throws under Vitest outside Next's own bundler
@@ -57,5 +58,30 @@ describe("[locale]/admin/not-found.tsx", () => {
     renderWithIntl(await AdminNotFound());
     expect(screen.getByRole("heading", { name: "Diese Adminseite gibt es nicht." })).toBeVisible();
     expect(screen.getByRole("link", { name: "Zur Übersicht" })).toHaveAttribute("href", "/admin");
+  });
+});
+
+describe("[locale]/(site)/not-found.tsx", () => {
+  it("says 404 once, as text, and keeps it out of the heading", async () => {
+    renderWithIntl(await NotFound());
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveTextContent("Diese Seite wird gerade noch im InnoLab entwickelt.");
+    expect(heading).not.toHaveTextContent("404");
+    expect(screen.getAllByText("404")).toHaveLength(1);
+  });
+
+  it("links back home and to every main section", async () => {
+    renderWithIntl(await NotFound());
+    expect(screen.getByRole("link", { name: "Zur Startseite" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("navigation", { name: "Oder weiter zu:" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Projekte" })).toHaveAttribute("href", "/projekte");
+  });
+
+  it("keeps the scene decorative and drops the gate markers that marked nothing", async () => {
+    const { container } = renderWithIntl(await NotFound());
+    const decorative = [...container.querySelectorAll("[aria-hidden='true']")].filter((el) => el.querySelector("img"));
+    expect(decorative.length).toBeGreaterThan(0);
+    // The old gate markers were the only labelled things in the decoration.
+    for (const layer of decorative) expect(layer.textContent).toBe("");
   });
 });

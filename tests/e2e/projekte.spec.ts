@@ -1,10 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 test.describe("/projekte", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/projekte");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -19,6 +19,63 @@ test.describe("/projekte", () => {
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(scrollWidth, `width=${width}`).toBeLessThanOrEqual(clientWidth);
+    }
+  });
+
+  // The section's only text that sits directly on .corner-glow rather than
+  // on an opaque card is this muted label. The glow is strongest at the top
+  // right and the label is top left, so this is a measurement, not an
+  // assumption: hide the label, screenshot its box, take the lightest pixel
+  // and check the label's real colour (paper at its own opacity) against it.
+  test("keeps the section label readable against the glow behind it, at every breakpoint", async ({
+    page,
+  }) => {
+    await page.goto("/projekte");
+    const label = page.getByText("Aktuelle Projekte", { exact: true });
+    for (const width of [360, 768, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await label.scrollIntoViewIfNeeded();
+      const style = await label.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { color: cs.color, opacity: Number(cs.opacity) };
+      });
+      await label.evaluate((el) => (el.style.visibility = "hidden"));
+      const shot = await page.screenshot({ clip: (await label.boundingBox())! });
+      await label.evaluate((el) => (el.style.visibility = ""));
+
+      const ratio = await page.evaluate(
+        async ({ b64, color, opacity }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${b64}`;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const ctx = canvas.getContext("2d")!;
+          ctx.drawImage(image, 0, 0);
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let lightest = [0, 0, 0];
+          let lightestSum = -1;
+          for (let i = 0; i < data.length; i += 4) {
+            const sum = data[i] + data[i + 1] + data[i + 2];
+            if (sum > lightestSum) {
+              lightestSum = sum;
+              lightest = [data[i], data[i + 1], data[i + 2]];
+            }
+          }
+          const channel = (v: number) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          };
+          const luminance = ([r, g, b]: number[]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+          const text = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+          const blended = text.map((v, i) => v * opacity + lightest[i] * (1 - opacity));
+          const [hi, lo] = [luminance(blended), luminance(lightest)].sort((a, b) => b - a);
+          return (hi + 0.05) / (lo + 0.05);
+        },
+        { b64: shot.toString("base64"), ...style },
+      );
+      expect(ratio, `label contrast at ${width}px`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -80,7 +137,7 @@ test.describe("/projekte", () => {
 test.describe("/projekte/archiv", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/projekte/archiv");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -118,7 +175,7 @@ test.describe("/projekte/[slug]", () => {
 
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await openProject(page, "smilegreen");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 

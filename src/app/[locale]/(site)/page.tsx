@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
 import { OrganizationJsonLd } from "@/components/OrganizationJsonLd";
+import { WebSiteJsonLd } from "@/components/WebSiteJsonLd";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { PartnerMarquee } from "@/components/sections/PartnerMarquee";
 import { HomeKpis } from "@/components/sections/HomeKpis";
@@ -20,19 +21,8 @@ type PageProps = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  // No `title` here on purpose: the root layout's title.template ("%s,
-  // Enactus Mannheim") applies to *any* string a page sets, even one that's
-  // already just "Enactus Mannheim" — setting it here rendered the
-  // homepage's own <title> as "Enactus Mannheim, Enactus Mannheim". Omitting
-  // it lets the layout's untemplated `default` ("Enactus Mannheim") stand
-  // as-is, which is also the correct title for this one page.
-  return {
-    description: tSeo("home"),
-    alternates: pageAlternates("/", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("home", "/", resolveLocale(locale));
 }
 
 // Rhythm: ink -> [paper paper] -> ink -> [paper paper paper] -> ink. Three
@@ -57,6 +47,7 @@ export default async function HomePage({ params }: PageProps) {
   return (
     <>
       <OrganizationJsonLd description={tSeo("home")} />
+      <WebSiteJsonLd locale={locale} />
       <HomeHero />
       <PartnerMarquee />
       {/* No label here: the figures below name themselves, and a

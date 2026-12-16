@@ -56,6 +56,25 @@ We use the local value until the board decides otherwise.
 - Muted text on paper: ink at 60% opacity minimum. Subtlety comes from size and
   weight, not from illegibility.
 
+### Named background exceptions
+
+Gold is otherwise never a background wash. Two named utilities in
+`globals.css` are the only exceptions, each added at the board's direct
+request; a third needs the same.
+
+- **`.corner-glow`**: a soft radial gold glow over solid `ink`, translated from
+  the board's own draft. Used on /ideathon's hero, /events' Journeys section
+  and /projekte's active-projects section. The glow's peak is toward the top
+  right, so keep muted (60% opacity) text away from that corner; full-opacity
+  paper text clears 4.5:1 even at the peak, muted text does not. /projekte's
+  section label sits top left, outside the glow, and
+  `tests/e2e/projekte.spec.ts` measures the pixels behind it at 360, 768, 1280
+  and 1920px. Mirroring the glow to the other corner was tried there and
+  rejected: it put that label under the peak.
+- **`.signature-gradient`**: the weighted navy-to-gold ramp. No page uses it
+  since /projekte moved to `.corner-glow` (2026-12); it stays, with its tests,
+  until the board decides to drop it. Do not reach for it on a new section.
+
 Navy, paper, and gold carry the design. Sand appears occasionally. Oxblood is
 almost never needed — if you reach for it, question the layout instead.
 

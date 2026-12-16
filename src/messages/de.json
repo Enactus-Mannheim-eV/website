@@ -24,17 +24,39 @@
     "prozess": "Acht Stationen führen ein Projekt bei Enactus Mannheim vom ersten Pitch bis zur Ausgründung als eigenständiges Unternehmen.",
     "projekte": "Die aktuellen Projekte von Enactus Mannheim und unsere Stars, ehemalige Vorzeigeprojekte, die bei nationalen Enactus-Wettbewerben überzeugt haben.",
     "projekteArchiv": "Alle Projekte, die Enactus Mannheim seit der Gründung durchlaufen hat, inklusive der Ausgründungen.",
-    "projektFallback": "Ein früheres Projekt von Enactus Mannheim.",
     "events": "Neben unserer Arbeit in den Projekten und den Ressorts veranstalten wir ebenfalls Events zum Netzwerken, Lernen und Spaß haben.",
     "innolab": "Das InnoLab ist der Ort, an dem aus eigenen Ideen erste echte Projekte werden, mit wöchentlichen Sessions und Zugang zu unserem Advisor-Netzwerk.",
     "ideathon": "Vier Tage, ein Team, deine Idee: der Ideathon 2026 ist dein Fast-Track ins unternehmerische Machen, offen für alle Studierenden.",
-    "termine": "Der Semesterplan auf einen Blick, von der Bewerbung bis zum nächsten Pitchcontest.",
+    "termine": "Der Semesterplan von Enactus Mannheim auf einen Blick: von der Bewerbung bis zum nächsten Pitchcontest, mit Kalenderexport.",
     "partner": "Mit unserem Netzwerk aus Partnern, Business Advisors, Fördermitgliedern und Alumni schaffen wir das Ökosystem für unsere nachhaltigen Projekte.",
     "kontakt": "Fragen zu einer Bewerbung, einem Projekt oder einer Partnerschaft? Schau zuerst in die FAQ, oder schreib uns direkt.",
     "mitmachen": "Werde Teil von Enactus Mannheim: was wir erwarten, was du bekommst, und wie die Bewerbung abläuft.",
     "jobs": "Praktika, Werkstudierendenstellen und Berufseinstiege, die uns Partnerunternehmen direkt gemeldet haben.",
     "impressum": "Impressum und rechtliche Angaben zu Enactus Mannheim e.V.",
-    "datenschutz": "Datenschutzerklärung von Enactus Mannheim e.V. gemäß DSGVO."
+    "datenschutz": "Datenschutzerklärung von Enactus Mannheim e.V. gemäß DSGVO.",
+    "titles": {
+      "home": "Enactus Mannheim, Studierendeninitiative der Uni Mannheim",
+      "prozess": "Prozess: vom ersten Pitch zur Ausgründung, Enactus Mannheim",
+      "projekte": "Projekte und Stars, Enactus Mannheim",
+      "projekteArchiv": "Projekt-Archiv und Ausgründungen, Enactus Mannheim",
+      "events": "Events zum Netzwerken und Lernen, Enactus Mannheim",
+      "innolab": "InnoLab: aus deiner Idee wird ein Projekt, Enactus Mannheim",
+      "ideathon": "Ideathon: vier Tage, deine Idee, Enactus Mannheim",
+      "termine": "Termine und Semesterplan, Enactus Mannheim",
+      "partner": "Partner und Netzwerk, Enactus Mannheim",
+      "kontakt": "Kontakt und FAQ, Enactus Mannheim",
+      "mitmachen": "Mitmachen: Bewerbung bei Enactus Mannheim",
+      "jobs": "Jobs und Praktika unserer Partner, Enactus Mannheim",
+      "impressum": "Impressum, Enactus Mannheim",
+      "datenschutz": "Datenschutzerklärung, Enactus Mannheim",
+      "project": "{name}: Projekt von Enactus Mannheim"
+    },
+    "projectArchived": {
+      "cancelled": "{name} war ein Projekt von Enactus Mannheim und wurde eingestellt.",
+      "paused": "{name} ist ein pausiertes Projekt von Enactus Mannheim.",
+      "spinoff": "{name} ist ein Projekt von Enactus Mannheim, das als eigenständiges Unternehmen ausgegründet wurde.",
+      "active": "{name} ist ein aktuelles Projekt von Enactus Mannheim."
+    }
   },
   "SkipLink": {
     "label": "Zum Inhalt springen"
@@ -89,12 +111,10 @@
     "note": "Diese Seite entsteht gerade. Bald steht hier mehr."
   },
   "NotFound": {
-    "title": "404. Diese Seite wird gerade noch im InnoLab entwickelt.",
+    "title": "Diese Seite wird gerade noch im InnoLab entwickelt.",
     "note": "Hier ist noch Baustelle, die Startseite und alle anderen Bereiche sind aber längst startklar.",
     "backHome": "Zur Startseite",
-    "moreLinks": "Oder weiter zu:",
-    "gateConstruction": "Baustelle",
-    "gateInnolab": "InnoLab"
+    "moreLinks": "Oder weiter zu:"
   },
   "Error": {
     "title": "Da ist etwas schiefgelaufen.",
@@ -269,11 +289,12 @@
     "emptyCta": "Kontakt aufnehmen",
     "emptyFiltered": "Keine Stellen für diese Auswahl.",
     "applyCta": "Zur Stellenanzeige",
-    "applyCtaLabel": "{title} bei {company} in neuem Tab öffnen"
+    "applyCtaLabel": "Zur Stellenanzeige: {title} bei {company}, öffnet in neuem Tab"
   },
   "AlumniEmployers": {
     "eyebrow": "Alumni",
-    "title": "Wo unsere Alumni heute arbeiten"
+    "title": "Wo unsere Alumni heute arbeiten",
+    "selection": "Alumni von Enactus Mannheim arbeiten heute unter anderem bei {names}."
   },
   "AlumniVoices": {
     "eyebrow": "Wohin es führt",

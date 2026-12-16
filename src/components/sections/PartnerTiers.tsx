@@ -89,17 +89,23 @@ function TierLogo({
   partner: Partner;
   websiteLabel: string;
 }) {
-  const logo = partner.logo && (
-    <span className="relative block h-full w-full">
-      <Image
-        src={partner.logo}
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 20vw, (min-width: 640px) 28vw, 40vw"
-        className="object-contain"
-      />
-    </span>
-  );
+  // A linked tile names the partner through the link's aria-label, which
+  // wins over the image's alt for assistive tech, so naming the image too
+  // costs nothing there and gives every image-reading crawler the name. An
+  // unlinked tile already has the sr-only span below; an alt as well would
+  // read the name twice.
+  const logo = (alt: string) =>
+    partner.logo && (
+      <span className="relative block h-full w-full">
+        <Image
+          src={partner.logo}
+          alt={alt}
+          fill
+          sizes="(min-width: 1024px) 20vw, (min-width: 640px) 28vw, 40vw"
+          className="object-contain"
+        />
+      </span>
+    );
 
   if (partner.url) {
     return (
@@ -111,7 +117,7 @@ function TierLogo({
           aria-label={websiteLabel}
           className="flex h-full w-full items-center justify-center transition-transform duration-[var(--duration-fast)] ease-signature hover:-translate-y-px focus-visible:-translate-y-px"
         >
-          {logo || <span className="text-body-s font-medium">{partner.name}</span>}
+          {logo(partner.name) || <span className="text-body-s font-medium">{partner.name}</span>}
         </a>
       </li>
     );
@@ -119,9 +125,9 @@ function TierLogo({
 
   return (
     <li className="flex h-32 items-center justify-center rounded-md border border-ink/10 bg-paper p-6">
-      {logo ? (
+      {partner.logo ? (
         <>
-          {logo}
+          {logo("")}
           <span className="sr-only">{partner.name}</span>
         </>
       ) : (

@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -62,7 +62,7 @@ test.describe("/ideathon", () => {
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await mockCalendarEvents(page, [UPCOMING_IDEATHON]);
     await page.goto("/ideathon");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 
@@ -200,7 +200,7 @@ test.describe("/ideathon", () => {
   }) => {
     await mockCalendarEvents(page, [UPCOMING_IDEATHON]);
     await page.goto("/en/ideathon");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 });

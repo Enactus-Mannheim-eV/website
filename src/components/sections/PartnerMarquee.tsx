@@ -53,14 +53,19 @@ export function PartnerMarquee({ showThread = true }: { showThread?: boolean } =
       <Container className="relative">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
       </Container>
-      <div className="relative mt-6 overflow-hidden contain-content motion-reduce:overflow-x-auto">
+      {/* Under reduced motion the loop stops and the track wraps onto several
+          centred rows instead of becoming a sideways scroller: a scroll
+          region nobody can focus or reach by keyboard (axe's
+          scrollable-region-focusable) is a worse answer than showing every
+          logo at once. */}
+      <div className="relative mt-6 overflow-hidden contain-content motion-reduce:overflow-visible">
         {/* No hover pause: stopping the loop under every incidental mouse
             pass read as a bug, not a feature — a mouse user was never
             going to interact with a logo here anyway. focus-within stays:
             a keyboard user tabbing through the track needs it to hold
             still to actually read what's focused. Reduced motion stops it
             outright, unconditionally, further down. */}
-        <div className="flex w-max animate-marquee gap-16 focus-within:[animation-play-state:paused] motion-reduce:animate-none">
+        <div className="flex w-max animate-marquee gap-16 focus-within:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-x-12 motion-reduce:gap-y-8 motion-reduce:px-6">
           {track.map((partner, index) => {
             const isDuplicate = index >= partners.length;
             return (

@@ -125,54 +125,47 @@ now, board decision 2026-08-22 — not a secret to stumble on.
 ## 5. The 404 page is a small building site
 
 `not-found.tsx` (both locales) reads as a corner of the InnoLab under
-construction rather than a plain error page: a handful of real, unmodified
-UN SDG icons (`public/sdg/`, via `sdgIconSrc()` — the same source every SDG
-reference on the site uses, never recolored or cropped, per the UN's own
-usage terms) float gently at the section's edges, a gold-line lattice tower
-crane (`ConstructionCrane`, inline SVG — real vector geometry, the same
-move `GermanyMap.tsx` already made for a shape no CSS utility approximates
-well) hoists one of them by a dashed cable, an `AlertTriangle`
-(lucide-react, the same icon `FormStatusMessage.tsx`'s own error state
-already uses — a real hazard cue, not a new pictogram) sits tilted near the
-tiles, gold/ink hazard-stripe tape (`globals.css`'s `.hazard-stripes`
-utility, a `repeating-linear-gradient` — the same two brand tokens
-conventional hazard tape already uses, yellow/black) runs along the
-section's bottom edge, and two `GateMarker`s (the site's one signature
-motif — a gold rule plus a mono label) stand in as a barrier too, labelled
-"Baustelle" / "InnoLab". Everything decorative sits in a single
-`aria-hidden`, `pointer-events-none` layer, pinned to the corners and edges
-and well clear of the centered heading, note, and link list, so the joke
-can never get between a visitor and the way back — the heading itself
-stays the real, meaningful text (`t("title")`, "404. Diese Seite wird
-gerade noch im InnoLab entwickelt."), not a replacement for it. Below the
-note, the existing "back to homepage" link is joined by the full main-nav
-link list (same `content/navigation.ts` `mainNav` Header and Footer
-already read from), so a visitor who lands here from a dead link can
-reach any main section directly, not just the homepage.
+construction rather than a plain error page. One coherent scene sits in its
+own block below the text, standing on gold/ink hazard-stripe tape
+(`globals.css`'s `.hazard-stripes`, the same two brand tokens conventional
+tape uses) that is the section's floor and meets the footer directly:
+nothing floats, every element's bottom edge is the tape's top edge.
 
-The crane went through a second pass (board feedback, 2026-08-21: the
-first version — one mast, one jib, one dashed cable — read as too abstract
-to register as a crane at all). This one is real SVG geometry: a lattice
-mast (two rails plus zigzag cross-bracing, not a single flagpole line), a
-counter-jib with a solid counterweight block, and the A-frame apex bracing
-both arms — the detail that actually makes a tower-crane silhouette
-legible at a glance. The cable itself stays a plain CSS div reusing the
-site's existing dashed-gold-border vocabulary (the calendar's "tentative"
-event treatment, docs/design-system.md) rather than inventing a second
-dashed-line style — a tile still "in progress" reads the same way here as
-it does on an unconfirmed calendar event. The AlertTriangle and the crane
-are both `hidden` below `md` — the same threshold the two GateMarkers
-already used, established there for the same reason: at a narrow width the
-"oder weiter zu:" link list wraps onto more lines and reaches further down
-the section, and a fixed-offset decoration low in the layout collides with
-it below that width (confirmed by hand at 390px before adding the guard).
-The tiles' float (`animate-construction-float`, `globals.css`) is a plain
-transform-only CSS loop, no JavaScript — like every other looping
-animation on this site, it collapses to a single near-instant frame under
-`prefers-reduced-motion` via the blanket override already in `globals.css`,
-rather than carrying its own reduced-motion guard. The route's status code
-and Next's own `not-found.tsx` behavior are untouched — this only changes
-what renders inside it.
+On the left, eight real, unmodified UN SDG icons (`public/sdg/`, via
+`sdgIconSrc()`, never recolored or cropped, per the UN's own usage terms)
+are stacked into a half-finished tower, three wide, with the top row one
+tile short. On the right, a gold-line lattice tower crane
+(`ConstructionScene.tsx`, real SVG geometry, the same move `GermanyMap.tsx`
+already made for a shape no CSS utility approximates well) stands on a
+foundation slab, its jib reaching over the tower with a ninth tile (SDG 17)
+hanging on the hook above the open slot. A small striped barrier stands
+between them. Tiles are HTML (`next/image`, because each source JPG is
+60-80 KB) positioned in percent on the same 500x260 plane as the SVG, so the
+two layers stay registered and the whole scene simply scales: smaller on a
+phone, never a different layout, never overlapping anything because it is in
+the flow below the heading, note and links, not an overlay on them. The SDG
+tiles are the only colors on the page that are not site tokens.
+
+The only motion is the hanging load swaying about two degrees on its cable
+(`animate-crane-sway`, `globals.css`: transform only, no JavaScript). Under
+`prefers-reduced-motion` the blanket override in `globals.css` collapses it,
+so the scene stands completely still; `tests/e2e/not-found.spec.ts` asserts
+both states.
+
+"404" is the large display number and the only place it appears; the heading
+is the sentence ("Diese Seite wird gerade noch im InnoLab entwickelt.") and
+no longer repeats it. The number is real text rather than `aria-hidden`, so
+assistive tech still hears it once. Below the note, the "back to homepage"
+link is joined by the full main-nav link list (same `content/navigation.ts`
+`mainNav` Header and Footer already read from), so a visitor who lands here
+from a dead link can reach any main section directly. The route's status code
+and Next's own `not-found.tsx` behavior are untouched, and `/admin` keeps
+its own plain 404.
+
+History: the first version scattered tiles around the edges with a floating
+crane, an `AlertTriangle` and two `GateMarker` labels ("Baustelle" /
+"InnoLab") that marked nothing; feedback replaced it with the scene
+above in 2026-12.
 
 ## 6. Header logo → night mode zzZ
 

@@ -26,13 +26,13 @@ const alumniEmployerSchema = z.object({
 export type AlumniEmployer = z.infer<typeof alumniEmployerSchema>;
 
 function employer(slug: string, name: string): AlumniEmployer {
-  return alumniEmployerSchema.parse({ slug, name, logo: `/brand/alumni-employers/${slug}.png` });
+  return alumniEmployerSchema.parse({ slug, name, logo: `/brand/alumni-employers/${slug}.webp` });
 }
 
 export const alumniEmployers: AlumniEmployer[] = [
   employer("climentum-capital", "Climentum Capital"),
   employer("all-gravy", "all.gravy"),
-  employer("ey-parthenon", "EY Parthenon"),
+  employer("ey-parthenon", "EY-Parthenon"),
   employer("basf", "BASF"),
   employer("avelios-medical", "Avelios Medical"),
   employer("enpal", "Enpal"),
@@ -85,5 +85,30 @@ export const alumniEmployers: AlumniEmployer[] = [
   employer("ewor", "EWOR"),
   employer("y-combinator", "Y Combinator"),
 ];
+
+// The employers named in the sentence under the logo wall. The wall itself is
+// decorative (aria-hidden), so without this line the companies appear nowhere
+// as text, for screen readers or for crawlers. A selection, in the order
+// shown, of firms that already have a logo above; never a name without one.
+export const ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS = [
+  "mckinsey",
+  "bcg",
+  "bain",
+  "kpmg",
+  "deloitte",
+  "pwc",
+  "ey-parthenon",
+  "basf",
+  "porsche",
+  "deutsche-bundesbank",
+] as const;
+
+export function alumniEmployerHighlightNames(): string[] {
+  return ALUMNI_EMPLOYER_HIGHLIGHT_SLUGS.map((slug) => {
+    const found = alumniEmployers.find((employer) => employer.slug === slug);
+    if (!found) throw new Error(`Highlighted alumni employer "${slug}" has no logo entry`);
+    return found.name;
+  });
+}
 
 export { alumniEmployerSchema };

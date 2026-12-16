@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import { requireLocale, resolveLocale } from "@/i18n/requireLocale";
-import { pageAlternates } from "@/lib/seo";
+import { routeMetadata } from "@/lib/pageMetadata";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { InnoLabHero } from "@/components/sections/InnoLabHero";
 import { InnoLabPaths } from "@/components/sections/InnoLabPaths";
 import { InnoLabSteps } from "@/components/sections/InnoLabSteps";
@@ -14,22 +14,16 @@ import { InnoLabClosingCta } from "@/components/sections/InnoLabClosingCta";
 type PageProps = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = resolveLocale(rawLocale);
-  const t = await getTranslations({ locale, namespace: "Routes" });
-  const tSeo = await getTranslations({ locale, namespace: "Seo" });
-  return {
-    title: t("innolab"),
-    description: tSeo("innolab"),
-    alternates: pageAlternates("/innolab", locale),
-  };
+  const { locale } = await params;
+  return routeMetadata("innolab", "/innolab", resolveLocale(locale));
 }
 
 export default async function InnoLabPage({ params }: PageProps) {
-  await requireLocale(params);
+  const locale = await requireLocale(params);
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} trail={[{ routeKey: "innolab" }]} />
       <InnoLabHero />
       <InnoLabPaths />
       <InnoLabSteps />

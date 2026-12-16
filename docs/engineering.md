@@ -294,6 +294,24 @@ board member can delete a single entry directly from this page.
 - Hero video: `muted playsinline preload="metadata"` with a poster frame, static
   image fallback on mobile.
 - Route-level code splitting; no barrel imports that pull in unused components.
+- The hero's still frame is a prioritised `next/image` beneath the video at
+  every width (`HomeHero.tsx`); the `<video>` carries no `poster` of its own, so
+  the frame is fetched once and found in the initial HTML, not after the video
+  element parses.
+- Decorative logo walls ship as small WebPs, not handover PNGs
+  (`scripts/shrink-logos.mjs`, 160px) and load lazily; an eager image inside
+  a `display: none` subtree is still fetched, which is how phones used to
+  download the whole desktop wall.
+- Zod runs in jitless mode in the browser (`src/instrumentation-client.ts`):
+  its `new Function` capability probe is otherwise reported as a CSP
+  violation on every page. Verified on a production build, headers unchanged.
+- Files in `public/` are cached for a day (`src/lib/assetCacheHeaders.ts`),
+  see `docs/content-guide.md` for what that means when replacing a file.
+- Measured 2026-12-12 on the live site: the main-thread cost on a throttled
+  phone is React and Next hydrating the page (one 75 kB chunk, about a
+  second of scripting), not any single section. `next/dynamic` on the small
+  client components was not worth doing; the lever that would matter is
+  hydrating less, which is an architecture change, not a tweak.
 
 ## Caching
 
@@ -342,18 +360,50 @@ otherwise still gets cached like any other dynamic-params page. An unbounded
 number of guessed paths is an unbounded number of ISR writes; a 404 costs
 nothing to regenerate per request instead.
 
+`/[locale]/(site)/projekte/[slug]` sets `dynamicParams = false` for the same
+reason: its slugs are exactly the entries of `content/projects.ts`, so any
+other path is a 404 that Next answers without rendering. Left at the default,
+the first request for each guessed slug rendered a 404 and wrote it into the
+route cache (`x-nextjs-prerender: 1` on the response, measured on the live
+site, 2026-12-12). `tests/unit/app/projectSlugRoute.test.ts` pins it.
+
 ## SEO
 
-- `generateMetadata` per route and locale, with OG images, a real
-  per-page/per-locale description, and a canonical URL — all three via the
-  shared `pageAlternates()` helper (`src/lib/seo.ts`) plus each page's own
-  `Seo.<key>` message, so a route can't end up with a canonical or hreflang
-  pair that doesn't match what it actually renders.
-- `hreflang` alternates between locales, reciprocal in both directions plus
-  `x-default` pointing at German (`pageAlternates()` again).
-- Organization structured data (JSON-LD, `components/OrganizationJsonLd.tsx`)
-  on the homepage only, sourced entirely from `content/org.ts` /
-  `content/navigation.ts` — never a fact invented for the schema alone.
+- `generateMetadata` per route and locale, built from one place:
+  `buildPageMetadata()` (`src/lib/seo.ts`) takes a path, a locale, a title and
+  a description and returns the exact title (the layout's template is
+  bypassed, each title already ends in the site name), canonical, hreflang
+  with `x-default`, and Open Graph and Twitter fields that cannot disagree
+  with them. Pages that keep their copy in the `Seo` messages call
+  `routeMetadata()` (`src/lib/pageMetadata.ts`); the project pages call
+  `buildPageMetadata()` directly. Titles live in `Seo.titles.*`, at most 60
+  characters, naming the site once (`tests/unit/messages/seoCopy.test.ts`).
+  An archived project without a teaser gets a description built from its
+  status (`Seo.projectArchived.*`), never a sentence shared by all of them.
+- **Share cards are static files** in `public/og/`, one per page type and
+  language plus one per project, rendered by
+  `npx tsx scripts/generate-og-images.mts` from the Routes messages and
+  `content/projects.ts`. No `next/og`. Next adds the app-level
+  `opengraph-image.png` only to pages that set no images of their own, so the
+  homepage names its card (`/og/home.png`, a copy) explicitly.
+  `tests/unit/lib/seo.test.ts` fails when a route or project has no card.
+  After adding a project or changing a title, rerun the script and commit the
+  PNGs.
+- **Structured data (JSON-LD)**, all from `content/` and the Routes messages
+  (`src/lib/structuredData.ts`): `Organization` and `WebSite` on both
+  homepages, `BreadcrumbList` on every other page. Checked against schema.org
+  and Google's breadcrumb rules with `@adobe/structured-data-validator` (kept
+  out of the repo, run against a local production build). There is
+  deliberately no `Event` for the Ideathon: Google requires a venue street
+  address, and the calendar stores only free text such as "MAFINEX,
+  Mannheim". A structured venue field would be the prerequisite. No
+  `JobPosting` either: the data has no `datePosted`.
+- **AI crawlers** (`robots.ts`): crawlers that build a search index or fetch
+  a page on a visitor's request are allowed (their private-path rules are
+  repeated in their own group, because a named group overrides `*`);
+  training crawlers and the Google and Apple training tokens are disallowed.
+  Names were checked against each vendor's documentation on 2026-12-12; the
+  two "-User" agents may ignore robots.txt by the vendors' own account.
 - **301 redirects from the old Webflow URLs** in `next.config.ts`: `/team`
   (→ `/`, since there's no dedicated team route on this site — the Vorstand
   only appears on the homepage), `/faq`, and the individual project pages.
@@ -412,6 +462,13 @@ traversal of the homepage without a mouse.
 
 **Accessibility.** `axe-core` assertions in component tests and on every page in
 e2e. Zero violations is the passing bar.
+The e2e scans go through `tests/e2e/helpers/axe.ts`, which asks for reduced
+motion before scanning: axe 4.14 and later reads text colour from the
+element's current opacity, so a scan taken during a section's entrance fade
+reports contrast failures the settled page does not have. Reduced motion also
+settles the page into the state a contrast check is about, and it showed
+that the partner track used to become an unreachable sideways scroller
+under that preference.
 
 ### Conventions
 

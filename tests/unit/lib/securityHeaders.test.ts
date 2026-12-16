@@ -36,6 +36,10 @@ describe("SECURITY_HEADERS", () => {
     expect(connectSrc).toContain("https://vercel.com");
   });
 
+  it("isolates the browsing context group with Cross-Origin-Opener-Policy", () => {
+    expect(header("Cross-Origin-Opener-Policy")).toBe("same-origin");
+  });
+
   it("sets X-Frame-Options as a belt-and-braces clickjacking defense", () => {
     expect(header("X-Frame-Options")).toBe("DENY");
   });

@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axeBuilder } from "./helpers/axe";
 import { expect, test } from "@playwright/test";
 
 // Easter egg 7/7 (docs/eastereggs.md) — a hidden page, reachable only by
@@ -40,7 +40,7 @@ test.describe("/secret", () => {
 
   test("has no automatically detectable accessibility violations", async ({ page }) => {
     await page.goto("/secret");
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await (await axeBuilder(page)).analyze();
     expect(results.violations).toEqual([]);
   });
 });

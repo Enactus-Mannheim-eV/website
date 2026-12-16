@@ -23,8 +23,15 @@ const DESKTOP_QUERY = "(min-width: 768px)";
 // attribute, so that docs/design-system.md's motion rule 4 can hold: a
 // reduced-motion preference means the video never starts, not that it starts
 // and is paused a frame later. If the browser refuses the play() call
-// anyway, the poster stays — the same thing every visitor below `md`
-// already sees.
+// anyway, the still image underneath stays — the same thing every visitor
+// below `md` already sees.
+//
+// No `poster` attribute: HomeHero renders the same frame as a prioritised
+// next/image directly beneath this element. A poster here would fetch the
+// raw JPEG a second time, and the browser would only discover it once the
+// video element parsed, long after the preloaded image was already usable.
+// `relative` lifts the video above that absolutely positioned image; until
+// the first frame is decoded the video is transparent and the image shows.
 export function HeroVideo() {
   const reducedMotion = usePrefersReducedMotion();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
@@ -49,12 +56,11 @@ export function HeroVideo() {
   return (
     <video
       ref={ref}
-      className="h-full w-full object-cover"
+      className="relative h-full w-full object-cover"
       muted
       playsInline
       loop
       preload="none"
-      poster={heroMedia.posterSrc ?? undefined}
     >
       {heroMedia.sources.map((source) => (
         <source key={source.src} src={source.src} type={source.type} />

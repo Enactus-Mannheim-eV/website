@@ -90,12 +90,12 @@ function ProjectCard({ project, isOpen, onToggle }: ProjectCardProps) {
             </p>
             {/* Badge's default "active" fill (bg-moss, opaque) is tuned for
                 paper — a fully saturated green patch read as an unrelated
-                color note against this card's ink background, sitting on
-                .signature-gradient. bg-moss/35 tints the same ink instead of
-                covering it outright, so the fill still reads as green (the
-                fill/outline pairing colorblind users rely on is unchanged)
-                without introducing a hue the navy-to-gold gradient never
-                otherwise has. Only safe to override this way because
+                color note against this card's ink background, which sits on
+                the section's gold-over-ink glow. bg-moss/35 tints the same
+                ink instead of covering it outright, so the fill still reads
+                as green (the fill/outline pairing colorblind users rely on is
+                unchanged) without introducing a hue the glow never otherwise
+                has. Only safe to override this way because
                 activeProjects above is filtered to status "active" only —
                 Badge's other three statuses aren't verified against ink and
                 would need their own treatment before ever rendering here. */}
@@ -161,14 +161,17 @@ export function ProjectsActive() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
   return (
-    <Section surface="ink" className="relative isolate signature-gradient">
+    <Section surface="ink" className="relative isolate corner-glow">
       <Container className="relative flex flex-col gap-6">
-        {/* This label now sits directly on the gradient, same as
+        {/* This label sits directly on the section's .corner-glow, same as
             JourneysSection's eyebrow — surface="ink" gives it paper as its
-            base (currentColor) text color, and opacity-60 on a flat ink
-            background is already verified in tests/unit/contrast.test.ts.
-            The cards below are opaque (ink fill, gold edge) so they don't
-            depend on where they land across the gradient. */}
+            base (currentColor) text color. The glow's peak is top right and
+            the label is top left, outside its reach, so it reads on what is
+            effectively flat ink; tests/e2e/projekte.spec.ts measures the
+            real pixels behind it at every breakpoint rather than trusting
+            that. Keep any muted text away from the top right: it fails there
+            (contrast.test.ts documents the peak). The cards below are opaque
+            (ink fill, gold edge), so they don't depend on the glow at all. */}
         <p className="inline-block self-start font-mono text-mono-xs uppercase opacity-60">
           {t("heading")}
         </p>
