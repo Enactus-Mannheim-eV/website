@@ -21,14 +21,11 @@ afterEach(() => {
 const activeNames = projects.filter((p) => p.status === "active").map((p) => p.name);
 
 describe("ProjectsActive", () => {
-  // Both are named background exceptions (CLAUDE.md); this section moved from
-  // the wide navy-to-gold ramp to the corner glow the board already uses on
-  // /ideathon and /events, because the ramp read as a stain.
-  it("sits on the corner glow, not the navy-to-gold gradient", () => {
+  // The one named background exception (CLAUDE.md), shared with /ideathon
+  // and /events.
+  it("sits on the corner glow", () => {
     const { container } = renderWithIntl(<ProjectsActive />);
-    const section = container.querySelector("section")!;
-    expect(section).toHaveClass("corner-glow");
-    expect(section).not.toHaveClass("signature-gradient");
+    expect(container.querySelector("section")).toHaveClass("corner-glow");
   });
 
   it("renders exactly the four active projects as collapsed toggle buttons", () => {

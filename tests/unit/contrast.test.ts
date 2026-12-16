@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   blendOverBackground,
   contrastRatio,
-  mixOklab,
   passesAA,
   WCAG_AA_NORMAL_TEXT,
 } from "@/lib/contrast";
@@ -21,15 +20,6 @@ import { PILLAR_IMAGE_FIT, PILLAR_OVERLAY_OPACITY } from "@/components/sections/
  * would never have noticed the calendar layer diverging from
  * design-tokens.ts at all.
  */
-function hexToRgb(hex: string): [number, number, number] {
-  const normalized = hex.replace("#", "");
-  return [
-    parseInt(normalized.slice(0, 2), 16),
-    parseInt(normalized.slice(2, 4), 16),
-    parseInt(normalized.slice(4, 6), 16),
-  ];
-}
-
 function readCssColorTokens(): { tokens: Record<string, string>; calendarTokens: Record<string, string> } {
   const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf-8");
   // Scoped to the @theme block specifically, not the whole file: the 8-bit
@@ -134,179 +124,13 @@ describe("design tokens: color contrast", () => {
     expect(passesAA(contrastRatio("#ffeb3b", paper))).toBe(false);
   });
 
-  // .signature-gradient (globals.css) — the shared navy-to-gold background,
-  // originally on both /events' Journeys section and /projekte's
-  // active-projects section. Both have since moved to .corner-glow (tested
-  // in its own describe block below), so no page uses it today; its tests
-  // stay because the utility does.
-  // Redone a fifth time 2026-08-21: every sRGB-interpolated version (see git
-  // history) crossed a desaturated olive belt partway through, because a
-  // straight sRGB line between a dark blue and a gold always does — widening
-  // or narrowing the flat zones only moved where the belt sat, never removed
-  // it. This version changes the interpolation itself (`in oklab`, a
-  // perceptually uniform space, `@supports`-gated with a same-stops sRGB
-  // fallback for older browsers) and routes through a real --color-oxblood
-  // middle stop instead of a bare color-interpolation hint, so the path is
-  // ink → oxblood → gold — two dark, close-lightness colors first, then one
-  // warm leg up to gold, never a blue-to-yellow mix. Flat zones shrink to
-  // 12% a side (previously 20%); the transition (12%–88%) now carries 76%
-  // of the axis, the majority share the board asked for.
-  describe(".signature-gradient: oklab ink→oxblood→gold with a same-stops sRGB fallback, 12% flat zones, no color-mix()", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf-8");
-    const declaration = css.match(/@utility signature-gradient \{[\s\S]*?\n\}/)?.[0] ?? "";
-    const P0 = 12;
-    const MID = 60;
-    const P1 = 88;
-
-    it("declares a plain sRGB gradient first, then overrides it with an oklab one under @supports — both directions, same three color stops", () => {
-      expect(declaration).toContain("to bottom");
-      expect(declaration).toContain("to right");
-      expect(declaration).toContain("to bottom in oklab");
-      expect(declaration).toContain("to right in oklab");
-      expect(declaration).toContain("@media (min-width: 48rem)");
-      expect(declaration.match(/@supports \(background: linear-gradient\(in oklab, red, blue\)\)/g)).toHaveLength(2);
-      // Every stop appears twice per interpolation mode (sRGB fallback +
-      // oklab override) and twice per mode across the two axes — 4 total.
-      for (const fragment of [
-        "var(--color-ink) 0%",
-        "var(--color-ink) 12%",
-        "var(--color-oxblood) 60%",
-        "var(--color-gold) 88%",
-        "var(--color-gold) 100%",
-      ]) {
-        expect(declaration.match(new RegExp(fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))).toHaveLength(4);
-      }
-      expect(declaration).not.toContain("color-mix");
-    });
-
-    it("the left (navy) end reads unambiguously blue: blue channel dominates red and green", () => {
-      const [r, g, b] = hexToRgb(ink);
-      expect(b).toBeGreaterThan(r);
-      expect(b).toBeGreaterThan(g);
-    });
-
-    it("the right (gold) end reads unambiguously warm/gold: red and green dominate blue", () => {
-      const [r, g, b] = hexToRgb(gold);
-      expect(r).toBeGreaterThan(b);
-      expect(g).toBeGreaterThan(b);
-    });
-
-    it("the middle stop (oxblood) reads warm, not olive: red dominates green and blue", () => {
-      const [r, g, b] = hexToRgb(oxblood);
-      expect(r).toBeGreaterThan(g);
-      expect(r).toBeGreaterThan(b);
-    });
-
-    // The color the gradient actually paints at a given % along its axis —
-    // two oklab-interpolated legs (ink→oxblood, then oxblood→gold), matching
-    // what `linear-gradient(in oklab, ink 0%, ink 12%, oxblood 60%, gold
-    // 88%, gold 100%)` computes per the CSS Images spec's multi-stop
-    // formula.
-    function gradientColorAt(pct: number): string {
-      if (pct <= P0) return ink;
-      if (pct >= P1) return gold;
-      if (pct <= MID) return mixOklab(ink, oxblood, (pct - P0) / (MID - P0));
-      return mixOklab(oxblood, gold, (pct - MID) / (P1 - MID));
-    }
-
-    // The 7-point sweep this file's own history and globals.css's comment
-    // quote directly — one shared curve now, so one sweep covers both axes.
-    const SAMPLE_POINTS = [0, 16.67, 33.33, 50, 66.67, 83.33, 100];
-
-    // Real measured text edge — box position is unchanged from the
-    // previous version (no layout moved, only the color function did), so
-    // the same Playwright-measured percentage still describes where this
-    // text block actually sits. The three JourneysSection-specific edges
-    // that used to live here (768px/1280px heading+lead right edge, and the
-    // below-md heading+lead block bottom) were removed 2026-08-25 along
-    // with Journeys' own move to .corner-glow — they no longer describe
-    // any real text sitting on this gradient. ProjectsActive was the last
-    // consumer until it moved to .corner-glow too; its label edge stays as
-    // the measured record of what this curve was built for.
-    const REAL_TEXT_EDGES: Array<{ label: string; pct: number }> = [
-      { label: "ProjectsActive label bottom (below md)", pct: 8.7 },
-    ];
-
-    it.each(REAL_TEXT_EDGES)(
-      "full-opacity paper heading/lead text clears 4.5:1 at its real measured edge ($label)",
-      ({ pct }) => {
-        const bg = gradientColorAt(pct);
-        expect(passesAA(contrastRatio(paper, bg))).toBe(true);
-      },
-    );
-
-    // Same real edges, but against the sRGB fallback curve (plain channel
-    // lerp, no oklab) — the version a browser without `in oklab` support
-    // actually renders. It must clear 4.5:1 too, not just the enhanced path.
-    function fallbackColorAt(pct: number): string {
-      const mix = (aHex: string, bHex: string, t: number) => {
-        const a = hexToRgb(aHex);
-        const b = hexToRgb(bHex);
-        const mixed = a.map((v, i) => v + (b[i] - v) * t);
-        return `#${mixed.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-      };
-      if (pct <= P0) return ink;
-      if (pct >= P1) return gold;
-      if (pct <= MID) return mix(ink, oxblood, (pct - P0) / (MID - P0));
-      return mix(oxblood, gold, (pct - MID) / (P1 - MID));
-    }
-
-    it.each(REAL_TEXT_EDGES)(
-      "the sRGB fallback also clears 4.5:1 at its real measured edge ($label), for browsers without oklab gradient support",
-      ({ pct }) => {
-        const bg = fallbackColorAt(pct);
-        expect(passesAA(contrastRatio(paper, bg))).toBe(true);
-      },
-    );
-
-    // The curve doesn't fail 4.5:1 until past 75% — every general sample
-    // point up to 66.67% clears it too. Past the failure point is the
-    // gradient's pure decorative tail, always covered by the two sections'
-    // opaque ink-fill/gold-edge cards (JourneysSection.tsx /
-    // ProjectsActive.tsx), never by raw text.
-    it("paper heading/lead text clears 4.5:1 at every sample point up to 66.67%", () => {
-      for (const pct of SAMPLE_POINTS.filter((p) => p <= 66.67)) {
-        expect(passesAA(contrastRatio(paper, gradientColorAt(pct)))).toBe(true);
-      }
-    });
-
-    it("the gradient's pure-gold tail (83.33%/100%) does fail paper-text contrast — by design, always covered by an opaque card, never by raw text", () => {
-      expect(passesAA(contrastRatio(paper, gradientColorAt(83.33)))).toBe(false);
-      expect(passesAA(contrastRatio(paper, gradientColorAt(100)))).toBe(false);
-    });
-
-    it("Eyebrow's opacity-60 treatment clears 4.5:1 anywhere the eyebrow itself can render (it's a short, top-anchored line, always inside the flat 12% ink zone)", () => {
-      const bg = gradientColorAt(0);
-      const muted = blendOverBackground(paper, 0.6, bg);
-      expect(passesAA(contrastRatio(muted, bg))).toBe(true);
-    });
-
-    // The full 7-point sweep, both categories — the numbers this file's
-    // own history and globals.css's comment quote directly.
-    it("records the full 7-point contrast sweep for heading/body and eyebrow text", () => {
-      for (const pct of SAMPLE_POINTS) {
-        const bg = gradientColorAt(pct);
-        const headingBodyRatio = contrastRatio(paper, bg);
-        const eyebrowColor = blendOverBackground(paper, 0.6, bg);
-        const eyebrowRatio = contrastRatio(eyebrowColor, bg);
-        // Every point up to 100% is a real, finite ratio — this test's job
-        // is to force the numbers to exist and be inspectable (e.g. via
-        // --reporter=verbose), not to assert AA everywhere: the tail past
-        // 66.67% is expected to fail, covered by an opaque card, asserted
-        // separately above.
-        expect(headingBodyRatio).toBeGreaterThan(1);
-        expect(eyebrowRatio).toBeGreaterThan(1);
-      }
-    });
-  });
-
   // .corner-glow (globals.css) — the radial gold-over-ink glow on
   // /ideathon's hero, /events' Journeys section and /projekte's
-  // active-projects section, in place of .signature-gradient there. Unlike that gradient, this one has no
-  // stop curve to sweep: it's a translucent color composited once, at its
-  // one worst-case (highest-alpha) point, over the section's own solid ink
-  // background — see the utility's own comment in globals.css for why that
-  // single peak is the only point that needs checking.
+  // active-projects section. It has no stop curve to sweep: it's a
+  // translucent color composited once, at its one worst-case
+  // (highest-alpha) point, over the section's own solid ink background —
+  // see the utility's own comment in globals.css for why that single peak
+  // is the only point that needs checking.
   describe(".corner-glow: a translucent gold glow over solid ink, peak alpha checked directly", () => {
     const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf-8");
     const declaration = css.match(/@utility corner-glow \{[\s\S]*?\n\}/)?.[0] ?? "";
@@ -333,13 +157,12 @@ describe("design tokens: color contrast", () => {
     });
 
     // Full-opacity text clears the peak with real margin (previous test),
-    // but muted/Eyebrow-weight text (60% opacity) does not — the same
-    // "flat zone only" constraint .signature-gradient's own eyebrow test
-    // documents, just drawn around a small radial peak instead of a wide
-    // flat zone. Every current Eyebrow on a .corner-glow section
-    // (IdeathonHero.tsx's own eyebrow and its countdown/stats labels,
-    // JourneysSection.tsx's, ProjectsActive.tsx's section label, whose real
-    // pixels tests/e2e/projekte.spec.ts measures) renders top-left, centered, or well below the
+    // but muted/Eyebrow-weight text (60% opacity) does not, so it has to
+    // stay out of the small radial peak. Every current Eyebrow on a
+    // .corner-glow section (IdeathonHero.tsx's own eyebrow and its
+    // countdown/stats labels, JourneysSection.tsx's, ProjectsActive.tsx's
+    // section label, whose real pixels tests/e2e/projekte.spec.ts measures)
+    // renders top-left, centered, or well below the
     // glow's small upper-right extent, never inside it — a future
     // placement has to keep that true rather than assume this glow is safe
     // for muted text the way the flat ink base elsewhere on the section is.

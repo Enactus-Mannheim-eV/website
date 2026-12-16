@@ -25,13 +25,11 @@ export function JourneysSection() {
     <Section surface="ink" className="relative isolate corner-glow">
       <Container className="relative flex flex-col gap-10">
         {/* max-w-lg: kept for plain layout tidiness (an unconstrained lead
-            paragraph reads too wide on a big screen), not for gradient
-            contrast the way it was under .signature-gradient (moved off
-            2026-08-25 to .corner-glow — see that utility's own comment in
-            globals.css). .corner-glow's base is solid ink everywhere; the
-            glow itself never gets bright enough to threaten text contrast,
-            so nothing here needs to be bounded to stay inside a safe zone
-            the way it did before. surface="ink" above gives the section
+            paragraph reads too wide on a big screen), not for contrast.
+            .corner-glow's base is solid ink everywhere (see that utility's
+            own comment in globals.css); the glow itself never gets bright
+            enough to threaten text contrast, so nothing here needs to be
+            bounded to stay inside a safe zone. surface="ink" above gives the section
             (and this currentColor-based heading) paper as its base text
             color, and Eyebrow's own opacity-60 is already verified against
             a flat ink background in tests/unit/contrast.test.ts. */}

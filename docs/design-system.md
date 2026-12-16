@@ -58,9 +58,9 @@ We use the local value until the board decides otherwise.
 
 ### Named background exceptions
 
-Gold is otherwise never a background wash. Two named utilities in
-`globals.css` are the only exceptions, each added at the board's direct
-request; a third needs the same.
+Gold is otherwise never a background wash. One named utility in `globals.css`
+is the only exception, added at the board's direct request; a second needs the
+same.
 
 - **`.corner-glow`**: a soft radial gold glow over solid `ink`, translated from
   the board's own draft. Used on /ideathon's hero, /events' Journeys section
@@ -71,9 +71,9 @@ request; a third needs the same.
   `tests/e2e/projekte.spec.ts` measures the pixels behind it at 360, 768, 1280
   and 1920px. Mirroring the glow to the other corner was tried there and
   rejected: it put that label under the peak.
-- **`.signature-gradient`**: the weighted navy-to-gold ramp. No page uses it
-  since /projekte moved to `.corner-glow` (2026-12); it stays, with its tests,
-  until the board decides to drop it. Do not reach for it on a new section.
+
+The board's earlier navy-to-gold ramp (`.signature-gradient`) was removed in
+2026-12 once no page used it; don't reintroduce it.
 
 Navy, paper, and gold carry the design. Sand appears occasionally. Oxblood is
 almost never needed — if you reach for it, question the layout instead.
