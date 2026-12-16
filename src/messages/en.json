@@ -111,12 +111,10 @@
     "note": "This page is being built. More soon."
   },
   "NotFound": {
-    "title": "404. This page is still under construction in the InnoLab.",
+    "title": "This page is still under construction in the InnoLab.",
     "note": "This one's still a building site, but the homepage and every other section is long since finished.",
     "backHome": "Go to homepage",
-    "moreLinks": "Or head to:",
-    "gateConstruction": "Construction site",
-    "gateInnolab": "InnoLab"
+    "moreLinks": "Or head to:"
   },
   "Error": {
     "title": "Something went wrong.",

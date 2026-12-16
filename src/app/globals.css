@@ -174,10 +174,12 @@
      confirming the local hour, per that component's own comment. */
   --animate-zzz-float: zzz-float 2.4s ease-in infinite;
 
-  /* 404 construction scene (not-found.tsx, easter egg 5/7) — a slow,
-     gentle bob for the scattered SDG tiles, so the page reads as a mildly
-     alive building site rather than a static graphic. Transform only. */
-  --animate-construction-float: construction-float 4.5s ease-in-out infinite;
+  /* 404 construction scene (ConstructionScene.tsx, easter egg 5/7) — the
+     crane's load swaying a couple of degrees on its cable, the only thing
+     that moves on the page. Transform only. Collapses to nothing under
+     prefers-reduced-motion via the blanket override below, so the scene
+     stands completely still there. */
+  --animate-crane-sway: crane-sway 6s ease-in-out infinite alternate;
 
   /* /secret's party logo (easter egg 7/7) — see the @keyframes' own comment
      for why this is a deliberate, contained exception to the usual
@@ -375,13 +377,12 @@ body {
   }
 }
 
-@keyframes construction-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes crane-sway {
+  from {
+    transform: rotate(-2deg);
   }
-  50% {
-    transform: translateY(-0.5rem);
+  to {
+    transform: rotate(2deg);
   }
 }
 
@@ -1146,8 +1147,9 @@ body {
     radial-gradient(circle at 90% 30%, rgba(255, 195, 33, 0.18), transparent 35%);
 }
 
-/* Hazard-stripe "under construction" tape — 404 page's crane/barrier
-   dressing (not-found.tsx, easter egg 5/7). Gold and ink are literally the
+/* Hazard-stripe "under construction" tape — the 404 page's floor, which the
+   crane, the tile tower and the barrier all stand on (not-found.tsx, easter
+   egg 5/7). Gold and ink are literally the
    same two tokens conventional hazard tape uses (yellow/black), so this
    reuses the brand palette rather than introducing a third color pair. */
 @utility hazard-stripes {

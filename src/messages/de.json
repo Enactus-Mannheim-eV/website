@@ -111,12 +111,10 @@
     "note": "Diese Seite entsteht gerade. Bald steht hier mehr."
   },
   "NotFound": {
-    "title": "404. Diese Seite wird gerade noch im InnoLab entwickelt.",
+    "title": "Diese Seite wird gerade noch im InnoLab entwickelt.",
     "note": "Hier ist noch Baustelle, die Startseite und alle anderen Bereiche sind aber längst startklar.",
     "backHome": "Zur Startseite",
-    "moreLinks": "Oder weiter zu:",
-    "gateConstruction": "Baustelle",
-    "gateInnolab": "InnoLab"
+    "moreLinks": "Oder weiter zu:"
   },
   "Error": {
     "title": "Da ist etwas schiefgelaufen.",
