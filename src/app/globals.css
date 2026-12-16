@@ -974,11 +974,16 @@ body {
   padding-inline-end: 0;
 }
 
-/* The shared background for a section that reads as too flatly white:
+/* No page uses this utility any more: /events' Journeys section moved to
+   .corner-glow on 2026-08-25 and /projekte's active-projects section did the
+   same in 2026-12, because the ramp read as a stain there. It stays, with its
+   tests, rather than being deleted with its last consumer: it is a
+   board-requested background, and removing it is a separate decision. What
+   follows is the original reasoning, written while both pages used it.
+
+   The shared background for a section that reads as too flatly white:
    originally both /events' Journeys section and /projekte's active-projects
-   section (board brief, 2026-08-19); /projekte's active-projects section
-   only as of 2026-08-25, when Journeys moved to .corner-glow instead (this
-   file's own comment on that utility, below). A single named utility, not a
+   section (board brief, 2026-08-19). A single named utility, not a
    one-off gradient in the component's markup, so a future second consumer
    is guaranteed to render exactly the same tone — a drift here would be the
    same "two colors that should be one" mistake the calendar category
@@ -1103,7 +1108,12 @@ body {
    .signature-gradient (see that utility's own comment) — a soft corner
    glow rather than a directional ramp. Introduced 2026-08-25 for
    /ideathon's hero, then requested for /events' Journeys section too, in
-   place of .signature-gradient there. Three radial layers over the
+   place of .signature-gradient there, and for /projekte's active-projects
+   section as well (2026-12), which was the last consumer of the gradient.
+   Not mirrored there: flipped to the top left, the glow's peak would sit
+   under that section's muted label, where muted text fails contrast.
+
+   Three radial layers over the
    section's own solid ink surface (this utility only ever sets
    background-image, so surface="ink"'s bg-ink still has to be present
    underneath it): a gold glow toward the upper right, a faint white fleck

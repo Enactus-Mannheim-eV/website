@@ -114,7 +114,7 @@ describe("design tokens: color contrast", () => {
   });
 
   // ProjectsActive.tsx overrides Badge's default active fill to bg-moss/35
-  // on its ink-surfaced cards (signature-gradient's dark section) — the
+  // on its ink-surfaced cards (corner-glow's dark section) — the
   // fully saturated bg-moss fill read as a clashing, unrelated color note
   // there. Composited over the card's own solid --color-ink background
   // (not the gradient — the card is opaque), same math as any other
@@ -136,8 +136,9 @@ describe("design tokens: color contrast", () => {
 
   // .signature-gradient (globals.css) — the shared navy-to-gold background,
   // originally on both /events' Journeys section and /projekte's
-  // active-projects section, now (2026-08-25) only the latter — Journeys
-  // moved to .corner-glow instead, tested in its own describe block below.
+  // active-projects section. Both have since moved to .corner-glow (tested
+  // in its own describe block below), so no page uses it today; its tests
+  // stay because the utility does.
   // Redone a fifth time 2026-08-21: every sRGB-interpolated version (see git
   // history) crossed a desaturated olive belt partway through, because a
   // straight sRGB line between a dark blue and a gold always does — widening
@@ -219,8 +220,9 @@ describe("design tokens: color contrast", () => {
     // that used to live here (768px/1280px heading+lead right edge, and the
     // below-md heading+lead block bottom) were removed 2026-08-25 along
     // with Journeys' own move to .corner-glow — they no longer describe
-    // any real text sitting on this gradient. ProjectsActive is the only
-    // remaining consumer.
+    // any real text sitting on this gradient. ProjectsActive was the last
+    // consumer until it moved to .corner-glow too; its label edge stays as
+    // the measured record of what this curve was built for.
     const REAL_TEXT_EDGES: Array<{ label: string; pct: number }> = [
       { label: "ProjectsActive label bottom (below md)", pct: 8.7 },
     ];
@@ -299,8 +301,8 @@ describe("design tokens: color contrast", () => {
   });
 
   // .corner-glow (globals.css) — the radial gold-over-ink glow on
-  // /ideathon's hero and (2026-08-25) /events' Journeys section, in place
-  // of .signature-gradient there. Unlike that gradient, this one has no
+  // /ideathon's hero, /events' Journeys section and /projekte's
+  // active-projects section, in place of .signature-gradient there. Unlike that gradient, this one has no
   // stop curve to sweep: it's a translucent color composited once, at its
   // one worst-case (highest-alpha) point, over the section's own solid ink
   // background — see the utility's own comment in globals.css for why that
@@ -336,7 +338,8 @@ describe("design tokens: color contrast", () => {
     // documents, just drawn around a small radial peak instead of a wide
     // flat zone. Every current Eyebrow on a .corner-glow section
     // (IdeathonHero.tsx's own eyebrow and its countdown/stats labels,
-    // JourneysSection.tsx's) renders top-left, centered, or well below the
+    // JourneysSection.tsx's, ProjectsActive.tsx's section label, whose real
+    // pixels tests/e2e/projekte.spec.ts measures) renders top-left, centered, or well below the
     // glow's small upper-right extent, never inside it — a future
     // placement has to keep that true rather than assume this glow is safe
     // for muted text the way the flat ink base elsewhere on the section is.
